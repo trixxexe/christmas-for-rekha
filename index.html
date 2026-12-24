@@ -1548,7 +1548,7 @@
        ===================================================================== */
     const GIFT_CONFIG = {
       herName: "Rekha",
-      myName: "Your Favorite Person", // <-- Change to your name!
+      myNames: ["Ritam", "Rosogulla"], // <-- Randomly picks one for letter sign-offs!
       startDate: "2026-12-01T20:44:00+05:30",
       startDateLabel: "Since December 1, 2026 · 8:44 PM IST",
 
@@ -1598,7 +1598,7 @@
           voucherLabel: "Official Pass",
           voucherTitle: "100% Veto-Proof Movie Pick",
           voucherSub: "Blankets, popcorn, zero complaints from me",
-          message: "You get complete control of the remote. Rom-com, animated classic, cozy thriller, or rewatching something you already know by heart — I'm all in and strictly on popcorn duty.",
+          message: "You get complete control of the remote, Madam ji. Rom-com, animated classic, cozy thriller, or rewatching something you already know by heart — I'm all in and strictly on popcorn duty.",
           boxColor: "#2d604b",
           ribbonColor: "#f3c774"
         },
@@ -1659,7 +1659,7 @@
           id: "miss-me",
           title: "Open when you miss me",
           seal: "♥",
-          body: "Hi you.\n\nIf you're opening this one, just know there's a very high chance I'm thinking about you right now too. Send me a random photo of whatever is in front of you, a half-formed thought, or literally just a dot — I'll gladly take it as an excuse to talk to you.\n\nDistance and busy clocks are temporary; we'll catch up properly very soon.",
+          body: "Hi, Momo.\n\nIf you're opening this one, just know there's a very high chance I'm thinking about you right now too. Send me a random photo of whatever is in front of you, a half-formed thought, or literally just a dot — I'll gladly take it as an excuse to talk to you.\n\nDistance and busy clocks are temporary; we'll catch up properly very soon.",
           signoff: "Always a text away,"
         },
         {
@@ -1673,7 +1673,7 @@
           id: "cant-sleep",
           title: "Open when you can't sleep",
           seal: "☾",
-          body: "Hey, night owl.\n\nIf your brain refuses to dim the lights tonight, try putting this phone down face-first after you finish reading, and picture this tiny room: gentle snow behind the window, crackling embers, warm gold fairy lights barely humming.\n\nTomorrow can wait for morning. You did enough today. Rest easy, Rekha.",
+          body: "Hey, night owl.\n\nIf your brain refuses to dim the lights tonight, try putting this phone down face-first after you finish reading, and picture this tiny room: gentle snow behind the window, crackling embers, warm gold fairy lights barely humming.\n\nTomorrow can wait for morning. You did enough today. Rest easy, Madam ji.",
           signoff: "Sweet dreams,"
         },
         {
@@ -1700,7 +1700,7 @@
           eyebrow: "Secret 2 · Fireplace Ember",
           hint: "Watch the cozy fire closely — one ember glows a little brighter.",
           // <-- Replace with your favorite inside joke or secret note!
-          message: "Okay, confession: I'm terrible at keeping it cool around you. Every time we laugh over nothing, I genuinely replay it in my head later like a highlight reel. You're officially my favorite cozy distraction, Rekha."
+          message: "Okay, confession: I'm terrible at keeping it cool around you. Every time we laugh over nothing, I genuinely replay it in my head later like a highlight reel. You're officially my favorite cozy distraction, Momo."
         },
         window: {
           title: "Extra Snowfall Magic",
@@ -2192,6 +2192,18 @@
     }
 
     let letterRevealTimer = null;
+    let lastPickedMyName = null;
+    function pickMyName() {
+      const list = Array.isArray(GIFT_CONFIG.myNames) && GIFT_CONFIG.myNames.length > 0
+        ? GIFT_CONFIG.myNames
+        : [GIFT_CONFIG.myName || "Ritam"];
+      if (list.length === 1) return list[0];
+      const pool = list.filter((n) => n !== lastPickedMyName);
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      lastPickedMyName = chosen;
+      return chosen;
+    }
+
     function openSingleLetter(letter) {
       if (letterRevealTimer) clearTimeout(letterRevealTimer);
       const gridView = document.getElementById("letters-grid-view");
@@ -2225,7 +2237,7 @@
       letterRevealTimer = window.setTimeout(() => {
         document.getElementById("letter-heading").textContent = letter.title;
         document.getElementById("letter-text").textContent = letter.body;
-        document.getElementById("letter-signoff").textContent = `${letter.signoff} ${GIFT_CONFIG.myName}`;
+        document.getElementById("letter-signoff").textContent = `${letter.signoff} ${pickMyName()}`;
         wrap.classList.add("revealed");
         sheet.classList.add("show");
       }, 820);
