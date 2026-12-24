@@ -1,0 +1,3988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140c09" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>A Little Christmas Room for Rekha</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #120b08;
+      --bg-warm: #1f130d;
+      --glass-bg: rgba(24, 15, 11, 0.78);
+      --glass-bg-soft: rgba(30, 19, 14, 0.62);
+      --glass-border: rgba(255, 224, 178, 0.18);
+      --glass-border-strong: rgba(255, 220, 160, 0.34);
+      --gold: #f4be6a;
+      --gold-soft: #ffe2ad;
+      --gold-dim: rgba(244, 190, 106, 0.25);
+      --cream: #fdf4e7;
+      --cream-muted: rgba(253, 244, 231, 0.74);
+      --cream-faint: rgba(253, 244, 231, 0.5);
+      --berry: #c94e5c;
+      --berry-deep: #7a2631;
+      --pine: #4f856b;
+      --paper: #fbf2e1;
+      --paper-ink: #38251c;
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: radial-gradient(circle at 50% 42%, #291810 0%, #160d09 62%, #0e0806 100%);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* 3D Canvas & FX Overlay */
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      outline: none;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    /* Subtle warm vignette over 3D room */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background:
+        radial-gradient(circle at 50% 48%, transparent 50%, rgba(10, 5, 3, 0.42) 100%),
+        linear-gradient(to bottom, rgba(12, 7, 5, 0.35) 0%, transparent 16%, transparent 82%, rgba(10, 6, 4, 0.5) 100%);
+    }
+
+    /* Shared Glassmorphism */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 245, 225, 0.12);
+    }
+
+    /* Welcome / Loading Curtain */
+    #welcome-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(72, 41, 24, 0.62) 0%, rgba(18, 10, 7, 0.88) 65%, rgba(10, 6, 4, 0.96) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+      cursor: pointer;
+    }
+
+    #welcome-curtain.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .curtain-inner {
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transform: translateY(0);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #welcome-curtain.hidden .curtain-inner {
+      transform: translateY(-18px) scale(0.97);
+    }
+
+    .curtain-star {
+      width: 46px;
+      height: 46px;
+      color: var(--gold-soft);
+      filter: drop-shadow(0 0 18px rgba(244, 190, 106, 0.65));
+      animation: softPulse 2.8s ease-in-out infinite;
+    }
+
+    .curtain-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      opacity: 0.82;
+    }
+
+    .curtain-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(29px, 7.6vw, 40px);
+      line-height: 1.15;
+      color: var(--cream);
+      text-shadow: 0 2px 24px rgba(244, 190, 106, 0.22);
+    }
+
+    .curtain-subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--cream-muted);
+      max-width: 300px;
+    }
+
+    .curtain-progress-wrap {
+      width: 150px;
+      height: 2px;
+      border-radius: 99px;
+      background: rgba(255, 224, 178, 0.14);
+      overflow: hidden;
+      margin-top: 6px;
+      transition: opacity 0.4s ease;
+    }
+
+    .curtain-progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-soft), var(--gold));
+      box-shadow: 0 0 12px rgba(244, 190, 106, 0.75);
+      transition: width 1.75s cubic-bezier(0.25, 0.9, 0.35, 1);
+    }
+
+    .curtain-btn {
+      margin-top: 4px;
+      border: 1px solid var(--glass-border-strong);
+      background: linear-gradient(135deg, rgba(244, 190, 106, 0.26), rgba(201, 78, 92, 0.22));
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      padding: 13px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 26px rgba(244, 190, 106, 0.18);
+      opacity: 0.92;
+      transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease, opacity 0.4s ease;
+    }
+
+    .curtain-btn:active {
+      transform: scale(0.96);
+    }
+
+    .curtain-btn:hover {
+      background: linear-gradient(135deg, rgba(244, 190, 106, 0.36), rgba(201, 78, 92, 0.3));
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), 0 0 32px rgba(244, 190, 106, 0.32);
+    }
+
+    .curtain-hint {
+      color: var(--cream-faint);
+      font-style: italic;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      letter-spacing: 0.01em;
+    }
+
+    /* HUD */
+    .hud-top {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: calc(14px + var(--safe-left));
+      right: calc(14px + var(--safe-right));
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-title-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--glass-bg-soft);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .hud-title-pill svg {
+      width: 14px;
+      height: 14px;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .egg-badge {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 21, 14, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(244, 190, 106, 0.34);
+      color: var(--gold-soft);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+    }
+
+    .egg-badge.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .egg-badge.complete {
+      background: rgba(74, 52, 22, 0.8);
+      border-color: rgba(255, 226, 157, 0.6);
+      box-shadow: 0 0 20px rgba(244, 190, 106, 0.28);
+    }
+
+    .egg-badge svg {
+      width: 12px;
+      height: 12px;
+      color: var(--gold);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-soft);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--cream);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--glass-border-strong);
+      background: rgba(45, 28, 19, 0.78);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.active {
+      color: var(--gold-soft);
+      border-color: rgba(244, 190, 106, 0.48);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), 0 0 18px rgba(244, 190, 106, 0.18);
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Bottom Floating Controls */
+    .hud-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(16px + var(--safe-bottom));
+      padding: 0 calc(16px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .ambient-tip {
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      color: var(--cream-muted);
+      background: rgba(20, 12, 9, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 224, 178, 0.12);
+      padding: 6px 13px;
+      border-radius: 999px;
+      text-align: center;
+      max-width: 92vw;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .ambient-tip.faded {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .open-when-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: rgba(28, 17, 12, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border-strong);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44), 0 0 22px rgba(244, 190, 106, 0.12), inset 0 1px 0 rgba(255, 245, 225, 0.14);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .open-when-pill:hover {
+      background: rgba(42, 25, 17, 0.88);
+      border-color: rgba(255, 224, 178, 0.52);
+    }
+
+    .open-when-pill:active {
+      transform: scale(0.95);
+    }
+
+    .open-when-pill svg {
+      width: 17px;
+      height: 17px;
+      color: var(--gold);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--berry);
+      box-shadow: 0 0 8px rgba(201, 78, 92, 0.85);
+      transition: opacity 0.3s ease;
+    }
+
+    .pill-dot.hidden {
+      opacity: 0;
+      width: 0;
+      margin-left: -6px;
+    }
+
+    /* Floating Toast */
+    #toast {
+      position: fixed;
+      top: calc(70px + var(--safe-top));
+      left: 50%;
+      transform: translate(-50%, -14px) scale(0.95);
+      z-index: 60;
+      max-width: min(360px, calc(100vw - 32px));
+      padding: 11px 18px;
+      border-radius: 16px;
+      background: rgba(30, 18, 12, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 190, 106, 0.38);
+      color: var(--cream);
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    #toast strong {
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    /* Hover Tooltip (desktop only) */
+    #hover-label {
+      position: fixed;
+      z-index: 25;
+      pointer-events: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(24, 14, 10, 0.84);
+      border: 1px solid rgba(244, 190, 106, 0.32);
+      color: var(--gold-soft);
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      transform: translate(-50%, -140%);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    #hover-label.visible {
+      opacity: 1;
+    }
+
+    /* Modal Backdrop */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(18px + var(--safe-top)) calc(14px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      background: rgba(10, 6, 4, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100dvh - 44px - var(--safe-top) - var(--safe-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-radius: 26px;
+      padding: 26px 22px 22px;
+      transform: translateY(18px) scale(0.95);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(244, 190, 106, 0.3) transparent;
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-card::-webkit-scrollbar {
+      width: 5px;
+    }
+    .modal-card::-webkit-scrollbar-thumb {
+      background: rgba(244, 190, 106, 0.28);
+      border-radius: 99px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 224, 178, 0.16);
+      background: rgba(255, 236, 208, 0.06);
+      color: var(--cream-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 236, 208, 0.14);
+      color: var(--cream);
+    }
+
+    .modal-close:active {
+      transform: scale(0.9);
+    }
+
+    .modal-close svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .modal-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-title {
+      margin: 0 28px 10px 0;
+      font-family: var(--font-serif);
+      font-size: clamp(25px, 6.2vw, 31px);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--cream);
+    }
+
+    .modal-body {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--cream-muted);
+      margin: 0;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 190, 106, 0.45);
+      background: linear-gradient(135deg, rgba(244, 190, 106, 0.28), rgba(201, 78, 92, 0.22));
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .primary-btn:hover {
+      background: linear-gradient(135deg, rgba(244, 190, 106, 0.38), rgba(201, 78, 92, 0.28));
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34), 0 0 20px rgba(244, 190, 106, 0.2);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      background: rgba(255, 236, 208, 0.08);
+      border: 1px solid rgba(255, 224, 178, 0.2);
+      color: var(--cream-muted);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 236, 208, 0.14);
+      color: var(--cream);
+    }
+
+    /* Gift Voucher Card */
+    .voucher-box {
+      margin: 16px 0;
+      padding: 16px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(244, 190, 106, 0.14), rgba(201, 78, 92, 0.08));
+      border: 1px dashed rgba(244, 190, 106, 0.52);
+      text-align: center;
+      position: relative;
+    }
+
+    .voucher-label {
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .voucher-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--cream);
+      line-height: 1.2;
+    }
+
+    .voucher-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--cream-muted);
+    }
+
+    .gift-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 16px;
+      font-size: 11.5px;
+      color: var(--cream-faint);
+    }
+
+    .gift-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 224, 178, 0.2);
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    .gift-dot.opened {
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(244, 190, 106, 0.7);
+      transform: scale(1.12);
+    }
+
+    /* Jar Overlay */
+    .jar-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 6px;
+      position: relative;
+    }
+
+    .jar-svg-wrap {
+      width: 128px;
+      height: 152px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .jar-svg-wrap.shake {
+      animation: jarShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    .jar-glow-bg {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 190, 106, 0.32) 0%, transparent 70%);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .slip-stage {
+      width: 100%;
+      min-height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 4px;
+    }
+
+    .paper-slip {
+      width: 100%;
+      padding: 20px 20px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, #fff8eb 0%, #f5e6cb 100%);
+      color: var(--paper-ink);
+      text-align: center;
+      position: relative;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transform-origin: center bottom;
+    }
+
+    .paper-slip::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 2px;
+      border-radius: 99px;
+      background: rgba(196, 136, 50, 0.42);
+    }
+
+    .paper-slip.pop-in {
+      animation: slipPop 0.52s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+    }
+
+    .paper-slip-placeholder {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--cream-faint);
+      text-align: center;
+      padding: 18px 12px;
+      border: 1px dashed rgba(255, 224, 178, 0.2);
+      border-radius: 16px;
+      width: 100%;
+    }
+
+    .paper-slip-text {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(19.5px, 4.9vw, 23px);
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.42;
+      color: #342016;
+    }
+
+    .jar-counter {
+      margin-top: 10px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+      opacity: 0.84;
+    }
+
+    /* Open When Letters Grid */
+    .letters-modal-card {
+      max-width: 500px;
+    }
+
+    .envelopes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 360px) {
+      .envelopes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .envelope-tile {
+      position: relative;
+      border: 1px solid rgba(255, 224, 178, 0.2);
+      border-radius: 16px;
+      padding: 16px 12px 14px;
+      background: linear-gradient(155deg, rgba(248, 233, 206, 0.12), rgba(201, 78, 92, 0.09));
+      color: var(--cream);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .envelope-tile:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    .envelope-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(244, 190, 106, 0.48);
+      background: linear-gradient(155deg, rgba(248, 233, 206, 0.18), rgba(201, 78, 92, 0.14));
+    }
+
+    .envelope-tile:active {
+      transform: scale(0.96);
+    }
+
+    .envelope-tile.opened {
+      border-color: rgba(244, 190, 106, 0.36);
+      background: linear-gradient(155deg, rgba(244, 190, 106, 0.12), rgba(45, 30, 21, 0.45));
+    }
+
+    .mini-env {
+      position: relative;
+      width: 68px;
+      height: 46px;
+      border-radius: 6px;
+      background: linear-gradient(160deg, #f9edd6 0%, #ead6b3 100%);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+    }
+
+    .mini-env::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 50% 56%, 100% 0);
+      background: linear-gradient(to bottom, #edd8b7, #f5e6cb);
+      border-bottom: 1px solid rgba(90, 60, 40, 0.15);
+    }
+
+    .mini-seal {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #e06a78, #9b2d3b 72%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffe8d2;
+      font-size: 9px;
+    }
+
+    .envelope-tile.opened .mini-seal {
+      background: radial-gradient(circle at 35% 32%, #ffd88c, #c48832 75%);
+    }
+
+    .env-tile-title {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--cream);
+    }
+
+    .env-tile-meta {
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      opacity: 0.72;
+    }
+
+    /* Animated 3D Flap Envelope Reader */
+    .letter-reader {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .letter-reader.active {
+      display: flex;
+    }
+
+    .envelope-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 6px;
+    }
+
+    .env-3d-wrap {
+      position: relative;
+      width: 240px;
+      height: 148px;
+      perspective: 900px;
+      margin: 26px auto 12px;
+      transition: opacity 0.4s ease, height 0.45s ease, margin 0.45s ease;
+    }
+
+    .env-3d-wrap.revealed {
+      height: 0;
+      margin: 0 auto;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: #e6d1ae;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .env-sliding-paper {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      height: 112px;
+      border-radius: 8px;
+      background: #fff9ee;
+      color: var(--paper-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 16px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      transform: translateY(0);
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
+      z-index: 2;
+    }
+
+    .env-3d-wrap.opening .env-sliding-paper {
+      transform: translateY(-58px);
+    }
+
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-pocket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 52% 56%, 0 100%);
+      background: linear-gradient(135deg, #f3e3c6, #e5cea8);
+    }
+
+    .env-pocket::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(100% 0, 48% 56%, 100% 100%);
+      background: linear-gradient(225deg, #f0dfc0, #e1c89f);
+    }
+
+    .env-pocket-bottom {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      background: linear-gradient(to top, #f7ead1, #edd7b2);
+      z-index: 4;
+      border-radius: 0 0 10px 10px;
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 92px;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: linear-gradient(to bottom, #faeed7, #ebd5ae);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+      backface-visibility: visible;
+      -webkit-backface-visibility: visible;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    .env-3d-wrap.opening .env-flap {
+      transform: rotateX(176deg);
+      z-index: 1;
+      background: linear-gradient(to top, #e7cfa8, #d8ba8c);
+    }
+
+    .env-seal-big {
+      position: absolute;
+      left: 50%;
+      top: 78px;
+      transform: translate(-50%, -50%) scale(1);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #e16e7c, #992938 72%);
+      color: #ffefd8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      z-index: 6;
+      transition: opacity 0.28s ease, transform 0.3s ease;
+    }
+
+    .env-3d-wrap.opening .env-seal-big {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+
+    .opened-letter-sheet {
+      width: 100%;
+      border-radius: 18px;
+      padding: 22px 20px;
+      background: linear-gradient(165deg, #fffaf0 0%, #f4e4c7 100%);
+      color: var(--paper-ink);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+      display: none;
+    }
+
+    .opened-letter-sheet.show {
+      display: block;
+      animation: letterFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .letter-heading {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      color: #5c242b;
+      line-height: 1.2;
+    }
+
+    .letter-text {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18.5px;
+      line-height: 1.62;
+      color: #362218;
+      white-space: pre-line;
+    }
+
+    .letter-signoff {
+      margin-top: 16px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 19px;
+      color: #6a3235;
+      text-align: right;
+    }
+
+    .letter-actions {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 14px;
+    }
+
+    /* Live Relationship Clock (Star Easter Egg) */
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 18px 0 12px;
+    }
+
+    .timer-tile {
+      padding: 12px 6px 10px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(244, 190, 106, 0.16), rgba(255, 240, 215, 0.04));
+      border: 1px solid rgba(244, 190, 106, 0.3);
+      text-align: center;
+    }
+
+    .timer-num {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 6.2vw, 31px);
+      font-weight: 600;
+      color: var(--gold-soft);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-label {
+      margin-top: 4px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+    }
+
+    .timer-since {
+      text-align: center;
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      color: var(--gold-soft);
+      opacity: 0.78;
+      margin-bottom: 14px;
+    }
+
+    /* Egg Checklist */
+    .egg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .egg-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 236, 208, 0.05);
+      border: 1px solid rgba(255, 224, 178, 0.12);
+    }
+
+    .egg-item.found {
+      background: rgba(244, 190, 106, 0.12);
+      border-color: rgba(244, 190, 106, 0.35);
+    }
+
+    .egg-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 224, 178, 0.08);
+      color: var(--cream-faint);
+      font-size: 13px;
+    }
+
+    .egg-item.found .egg-icon {
+      background: rgba(244, 190, 106, 0.25);
+      color: var(--gold-soft);
+    }
+
+    .egg-item-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--cream);
+    }
+
+    .egg-item-hint {
+      font-size: 12px;
+      color: var(--cream-faint);
+      margin-top: 2px;
+    }
+
+    /* Fallback if WebGL unavailable */
+    #webgl-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: var(--bg-deep);
+    }
+
+    /* Keyframes */
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes jarShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-6deg); }
+      40% { transform: rotate(6deg); }
+      60% { transform: rotate(-4deg); }
+      80% { transform: rotate(3deg); }
+    }
+
+    @keyframes slipPop {
+      0% { opacity: 0; transform: translateY(28px) scale(0.76) rotate(-2deg); }
+      62% { opacity: 1; transform: translateY(-4px) scale(1.02) rotate(0.6deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    @keyframes letterFadeUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (min-width: 640px) {
+      .modal-card {
+        padding: 30px 28px 26px;
+      }
+      .hud-title-pill {
+        font-size: 17.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene-canvas" aria-label="Interactive cozy 3D Christmas room"></canvas>
+    <div class="vignette"></div>
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Welcome / Loading Curtain -->
+    <div id="welcome-curtain" role="dialog" aria-modal="true" aria-label="Welcome">
+      <div class="curtain-inner">
+        <svg class="curtain-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1.8l2.58 6.92 7.22.4-5.6 4.65 1.85 7.03L12 16.9l-6.05 3.9 1.85-7.03-5.6-4.65 7.22-.4L12 1.8z"/>
+        </svg>
+        <div class="curtain-eyebrow" id="curtain-eyebrow">Merry Christmas</div>
+        <h1 class="curtain-title" id="curtain-title">A little room I made for you</h1>
+        <p class="curtain-subtitle" id="curtain-subtitle">Warm lights, falling snow, and a few tiny surprises tucked inside.</p>
+        <div class="curtain-progress-wrap" id="curtain-progress-wrap">
+          <div class="curtain-progress-bar" id="curtain-progress-bar"></div>
+        </div>
+        <button class="curtain-btn" id="enter-btn" type="button">Tap to enter</button>
+        <div class="curtain-hint" id="curtain-hint">Tap the tree, gifts, jar, and look around...</div>
+      </div>
+    </div>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <div class="hud-title-pill" id="hud-title-pill">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.4 6.5L21 9l-5.2 4.3L17.4 20 12 16.4 6.6 20l1.6-6.7L3 9l6.6-.5L12 2z"/>
+          </svg>
+          <span id="hud-title-text">For Rekha</span>
+        </div>
+        <button class="egg-badge" id="egg-badge" type="button" aria-label="Discovered secrets">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"/>
+          </svg>
+          <span id="egg-badge-text">0 / 3</span>
+        </button>
+      </div>
+
+      <div class="hud-actions">
+        <button class="icon-btn" id="sound-toggle" type="button" aria-label="Toggle music box sound" title="Sound">
+          <svg id="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <svg id="sound-icon-on" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="reset-view-btn" type="button" aria-label="Reset camera view" title="Reset View">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom HUD -->
+    <div class="hud-bottom">
+      <div class="ambient-tip" id="ambient-tip">Drag to look around · Tap the gifts, jar, star &amp; window</div>
+      <button class="open-when-pill" id="open-when-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2.5"/>
+          <path d="m2.5 5.5 9.5 7 9.5-7"/>
+        </svg>
+        <span>Open When...</span>
+        <span class="pill-dot" id="letters-unread-dot" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <!-- Floating Toast -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Desktop Hover Label -->
+    <div id="hover-label"></div>
+
+    <!-- Gift Modal -->
+    <div class="modal-overlay" id="gift-modal" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title">
+      <div class="modal-card glass">
+        <button class="modal-close" data-close="gift-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="modal-eyebrow" id="gift-modal-eyebrow">Gift 1 of 4</div>
+        <h2 class="modal-title" id="gift-modal-title">Gift Title</h2>
+        <div class="voucher-box">
+          <div class="voucher-label" id="gift-voucher-label">Mini Voucher</div>
+          <div class="voucher-title" id="gift-voucher-title">Voucher Title</div>
+          <div class="voucher-sub" id="gift-voucher-sub">Redeemable anytime</div>
+        </div>
+        <p class="modal-body" id="gift-modal-message"></p>
+        <div class="gift-dots" id="gift-dots"></div>
+        <button class="primary-btn" data-close="gift-modal" type="button">Keep it close</button>
+      </div>
+    </div>
+
+    <!-- Reasons I Like You Jar Modal -->
+    <div class="modal-overlay" id="jar-modal" role="dialog" aria-modal="true" aria-labelledby="jar-modal-title">
+      <div class="modal-card glass">
+        <button class="modal-close" data-close="jar-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="modal-eyebrow" style="justify-content:center;display:flex;">Little Notes Jar</div>
+        <h2 class="modal-title" id="jar-modal-title" style="text-align:center;margin-right:0;">Reasons I Like You</h2>
+        <div class="jar-stage">
+          <div class="jar-svg-wrap" id="jar-svg-wrap">
+            <div class="jar-glow-bg"></div>
+            <svg viewBox="0 0 120 148" width="116" height="142" aria-hidden="true" style="position:relative;z-index:1;">
+              <!-- Cork stopper -->
+              <rect x="42" y="8" width="36" height="15" rx="4" fill="#a8764a"/>
+              <rect x="44" y="10" width="12" height="11" rx="2" fill="#c28e5c" opacity="0.55"/>
+              <!-- Jar rim -->
+              <rect x="35" y="21" width="50" height="8" rx="4" fill="rgba(255,244,225,0.45)" stroke="rgba(255,232,190,0.65)" stroke-width="1.5"/>
+              <!-- Twine ribbon -->
+              <path d="M36 31 Q60 36 84 31" stroke="#c94e5c" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M60 33 L52 44 M60 33 L68 43" stroke="#d95f6c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <!-- Jar glass body -->
+              <path d="M38 29 L82 29 C96 36 100 50 100 66 L100 116 C100 130 89 140 75 140 L45 140 C31 140 20 130 20 116 L20 66 C20 50 24 36 38 29 Z"
+                    fill="rgba(255,236,196,0.16)" stroke="rgba(255,232,192,0.58)" stroke-width="2"/>
+              <!-- Warm glowing core -->
+              <ellipse cx="60" cy="98" rx="28" ry="26" fill="rgba(244,190,106,0.28)"/>
+              <!-- Folded paper slips inside -->
+              <rect x="30" y="108" width="22" height="12" rx="3" transform="rotate(-14 41 114)" fill="#f7e3c1"/>
+              <rect x="52" y="114" width="24" height="12" rx="3" transform="rotate(8 64 120)" fill="#f2d3cb"/>
+              <rect x="68" y="102" width="22" height="12" rx="3" transform="rotate(-22 79 108)" fill="#f8ecd2"/>
+              <rect x="38" y="92" width="23" height="12" rx="3" transform="rotate(15 49 98)" fill="#fae2b6"/>
+              <rect x="58" y="88" width="22" height="11" rx="3" transform="rotate(-8 69 93)" fill="#e8e2d0"/>
+              <rect x="32" y="76" width="20" height="11" rx="3" transform="rotate(24 42 81)" fill="#f7cfd4"/>
+              <rect x="52" y="72" width="21" height="11" rx="3" transform="rotate(-12 62 77)" fill="#fff2d6"/>
+              <rect x="68" y="79" width="20" height="10" rx="3" transform="rotate(18 78 84)" fill="#f6d8ae"/>
+              <!-- Glass highlights -->
+              <path d="M31 60 C31 50 34 42 40 37" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <line x1="30" y1="70" x2="30" y2="112" stroke="rgba(255,255,255,0.28)" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Tiny golden sparkles -->
+              <circle cx="48" cy="56" r="2.2" fill="#ffe29c" opacity="0.9"/>
+              <circle cx="72" cy="62" r="1.8" fill="#ffe29c" opacity="0.8"/>
+              <circle cx="60" cy="48" r="1.5" fill="#fff4d6" opacity="0.85"/>
+            </svg>
+          </div>
+          <div class="slip-stage" id="slip-stage">
+            <div class="paper-slip-placeholder" id="slip-placeholder">A jar full of little things that make me smile about you.</div>
+            <div class="paper-slip" id="paper-slip" style="display:none;">
+              <p class="paper-slip-text" id="paper-slip-text"></p>
+            </div>
+          </div>
+          <div class="jar-counter" id="jar-counter">20 folded slips waiting</div>
+          <button class="primary-btn" id="jar-draw-btn" type="button">Tap for a reminder</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Open When Letters Modal -->
+    <div class="modal-overlay" id="letters-modal" role="dialog" aria-modal="true" aria-labelledby="letters-modal-title">
+      <div class="modal-card glass letters-modal-card">
+        <button class="modal-close" data-close="letters-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+
+        <div id="letters-grid-view">
+          <div class="modal-eyebrow">Sealed for You</div>
+          <h2 class="modal-title" id="letters-modal-title">Open When...</h2>
+          <p class="modal-body" id="letters-subtitle">Pick an envelope whenever you need a little piece of warmth from me.</p>
+          <div class="envelopes-grid" id="envelopes-grid"></div>
+        </div>
+
+        <div class="letter-reader" id="letter-reader">
+          <div class="envelope-stage">
+            <div class="env-3d-wrap" id="env-3d-wrap">
+              <div class="env-back"></div>
+              <div class="env-sliding-paper" id="env-sliding-title">Opening...</div>
+              <div class="env-pocket"></div>
+              <div class="env-pocket-bottom"></div>
+              <div class="env-flap"></div>
+              <div class="env-seal-big">♥</div>
+            </div>
+            <div class="opened-letter-sheet" id="opened-letter-sheet">
+              <h3 class="letter-heading" id="letter-heading"></h3>
+              <p class="letter-text" id="letter-text"></p>
+              <div class="letter-signoff" id="letter-signoff"></div>
+            </div>
+          </div>
+          <div class="letter-actions">
+            <button class="secondary-btn" id="back-to-envelopes-btn" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              Back to envelopes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Star Relationship Clock Modal (Easter Egg 1) -->
+    <div class="modal-overlay" id="star-modal" role="dialog" aria-modal="true" aria-labelledby="star-modal-title">
+      <div class="modal-card glass">
+        <button class="modal-close" data-close="star-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="modal-eyebrow" id="star-eyebrow">Secret Found · The Star</div>
+        <h2 class="modal-title" id="star-modal-title">Every Second Since Us</h2>
+        <div class="timer-grid">
+          <div class="timer-tile">
+            <div class="timer-num" id="t-days">0</div>
+            <div class="timer-label">Days</div>
+          </div>
+          <div class="timer-tile">
+            <div class="timer-num" id="t-hours">00</div>
+            <div class="timer-label">Hours</div>
+          </div>
+          <div class="timer-tile">
+            <div class="timer-num" id="t-minutes">00</div>
+            <div class="timer-label">Mins</div>
+          </div>
+          <div class="timer-tile">
+            <div class="timer-num" id="t-seconds">00</div>
+            <div class="timer-label">Secs</div>
+          </div>
+        </div>
+        <div class="timer-since" id="timer-since">Since December 1, 2026 · 8:44 PM IST</div>
+        <p class="modal-body" id="star-modal-message"></p>
+        <button class="primary-btn" data-close="star-modal" type="button">Here's to so many more</button>
+      </div>
+    </div>
+
+    <!-- Fireplace Ember Secret Modal (Easter Egg 2) -->
+    <div class="modal-overlay" id="ember-modal" role="dialog" aria-modal="true" aria-labelledby="ember-modal-title">
+      <div class="modal-card glass">
+        <button class="modal-close" data-close="ember-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="modal-eyebrow" id="ember-eyebrow">Secret Found · Warm Ember</div>
+        <h2 class="modal-title" id="ember-modal-title">Secret Note</h2>
+        <p class="modal-body" id="ember-modal-message" style="font-family:var(--font-serif);font-size:19.5px;line-height:1.58;color:var(--cream);"></p>
+        <button class="primary-btn" data-close="ember-modal" type="button">Aww, okay</button>
+      </div>
+    </div>
+
+    <!-- Easter Eggs Progress Modal -->
+    <div class="modal-overlay" id="eggs-modal" role="dialog" aria-modal="true" aria-labelledby="eggs-modal-title">
+      <div class="modal-card glass">
+        <button class="modal-close" data-close="eggs-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="modal-eyebrow">Hidden Magic</div>
+        <h2 class="modal-title" id="eggs-modal-title">Little Secrets</h2>
+        <p class="modal-body" id="eggs-modal-subtitle">A few tiny surprises are tucked around the room.</p>
+        <div class="egg-list" id="egg-list"></div>
+        <button class="primary-btn" data-close="eggs-modal" type="button">Back to the room</button>
+      </div>
+    </div>
+
+    <!-- WebGL Fallback -->
+    <div id="webgl-fallback">
+      <div class="modal-card glass" style="transform:none;">
+        <h2 class="modal-title" style="margin-right:0;">A little gift for Rekha</h2>
+        <p class="modal-body">This phone browser couldn't start the 3D view right now. Please try opening this page in Chrome or Safari with hardware acceleration enabled.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r128 (reliable single-script CDN, works smoothly even on file://) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" id="three-cdn"></script>
+
+  <script>
+    /* =====================================================================
+       GIFT_CONFIG — EDIT EVERYTHING PERSONAL RIGHT HERE (takes ~5 mins!)
+       ===================================================================== */
+    const GIFT_CONFIG = {
+      herName: "Rekha",
+      myName: "Your Favorite Person", // <-- Change to your name!
+      startDate: "2026-12-01T20:44:00+05:30",
+      startDateLabel: "Since December 1, 2026 · 8:44 PM IST",
+
+      curtain: {
+        eyebrow: "Merry Christmas, Rekha",
+        title: "A little room I made for you",
+        subtitle: "Warm lights, soft snowfall, and a few tiny secrets waiting inside.",
+        buttonLabel: "Tap to enter",
+        hint: "Tap the tree, gifts, jar, and look around..."
+      },
+
+      hud: {
+        pillText: "For Rekha",
+        ambientTip: "Drag to look around · Tap the gifts, jar, star & window"
+      },
+
+      /* ---------------------------------------------------------------
+         1. FOUR PRESENT BOXES UNDER THE TREE
+         --------------------------------------------------------------- */
+      presents: [
+        {
+          id: "gift-1",
+          tag: "Gift 1 of 4",
+          title: "One Cozy Date Night",
+          voucherLabel: "Golden Voucher",
+          voucherTitle: "Dinner + Dessert, On Me",
+          voucherSub: "Your pick of place, zero rushing, phones tucked away",
+          message: "Whenever you want a slow evening where we just talk, laugh way too loudly, and share the best dessert on the menu — cash this one in. I promise to dress nice and listen to every single story.",
+          boxColor: "#9c2d3b",
+          ribbonColor: "#f2c16b"
+        },
+        {
+          id: "gift-2",
+          tag: "Gift 2 of 4",
+          title: "Late-Night Cocoa & Walk",
+          voucherLabel: "Warmth Pass",
+          voucherTitle: "Hot Chocolate & Stargazing",
+          voucherSub: "Good for one chilly evening & your favorite playlist",
+          message: "Here is a ticket for warm mugs, cold air, and taking the long way home just so the night lasts a little longer. Bring your comfiest hoodie — I'll handle the snacks and terrible jokes.",
+          boxColor: "#efe1c6",
+          ribbonColor: "#b83b4b"
+        },
+        {
+          id: "gift-3",
+          tag: "Gift 3 of 4",
+          title: "Movie Night — You Rule",
+          voucherLabel: "Official Pass",
+          voucherTitle: "100% Veto-Proof Movie Pick",
+          voucherSub: "Blankets, popcorn, zero complaints from me",
+          message: "You get complete control of the remote. Rom-com, animated classic, cozy thriller, or rewatching something you already know by heart — I'm all in and strictly on popcorn duty.",
+          boxColor: "#2d604b",
+          ribbonColor: "#f3c774"
+        },
+        {
+          id: "gift-4",
+          tag: "Gift 4 of 4",
+          title: "A Little Christmas Promise",
+          voucherLabel: "Always Valid",
+          voucherTitle: "Unlimited Patience & Listening",
+          voucherSub: "For good days, chaotic days, and everything between",
+          message: "Even though we're still in our very first chapter, getting to know you has already been the warmest part of my December. I just want you to know you're deeply appreciated, Rekha.",
+          boxColor: "#263f59",
+          ribbonColor: "#f0c272"
+        }
+      ],
+
+      /* ---------------------------------------------------------------
+         2. "REASONS I LIKE YOU" GLASS JAR (20 slips, shuffled no repeats)
+         --------------------------------------------------------------- */
+      jarTitle: "Reasons I Like You",
+      jarButtonLabel: "Tap for a reminder",
+      jarReasons: [
+        "The way you genuinely light up when you talk about things you love.",
+        "How calm and easy everything feels whenever I'm talking to you.",
+        "Your laugh — honestly, it makes even ordinary moments feel golden.",
+        "The tiny thoughtful details you remember without making a big deal of them.",
+        "How effortlessly you turn a boring day into one I look forward to.",
+        "Your kindness, especially when nobody is really watching.",
+        "The way you have your own warm, unmistakable energy in every room.",
+        "Because getting a text from you is still my favorite notification.",
+        "How honest and real you are — you never pretend to be anyone else.",
+        "Your little reactions when something surprises you or makes you grin.",
+        "The comfort of silence with you, where nothing ever feels awkward.",
+        "How you make me want to slow down and actually enjoy the moment.",
+        "Your taste in cozy things, good conversations, and little joys.",
+        "The way you listen — like you actually care about the answer, not just waiting to speak.",
+        "How you stay soft and sweet without losing an ounce of strength.",
+        "Because even after 25 days, you already feel wonderfully familiar.",
+        "The fact that I catch myself smiling at my phone because of you.",
+        "How every small plan sounds ten times better once you're part of it.",
+        "Your sense of humor that sneaks up right when I need it most.",
+        "Simply because you're Rekha — and that's more than enough."
+      ],
+
+      /* ---------------------------------------------------------------
+         3. "OPEN WHEN..." LETTERS
+         --------------------------------------------------------------- */
+      lettersSubtitle: "Tap any sealed envelope whenever you want a little warmth.",
+      openWhenLetters: [
+        {
+          id: "christmas-morning",
+          title: "Open when it's Christmas morning",
+          seal: "❄",
+          body: "Good morning, Rekha — Merry Christmas.\n\nI hope today starts softly for you, with something warm in your hands and a reason to smile before you even check the clock. Out of everything this December brought me, meeting you and starting this little story with you is easily my favorite part.\n\nTake your time today, enjoy every cozy moment, and know someone is quietly grateful you exist.",
+          signoff: "Merry Christmas,"
+        },
+        {
+          id: "miss-me",
+          title: "Open when you miss me",
+          seal: "♥",
+          body: "Hi you.\n\nIf you're opening this one, just know there's a very high chance I'm thinking about you right now too. Send me a random photo of whatever is in front of you, a half-formed thought, or literally just a dot — I'll gladly take it as an excuse to talk to you.\n\nDistance and busy clocks are temporary; we'll catch up properly very soon.",
+          signoff: "Always a text away,"
+        },
+        {
+          id: "stressed",
+          title: "Open when you're stressed",
+          seal: "✦",
+          body: "First things first: drop your shoulders, unclench your jaw, and take one slow breath in… and let it go.\n\nYou don't have to fix everything in the next ten minutes. Whatever is piling up right now is just a moment, not the whole picture. Drink a little water, break it down into one tiny step, and let me cheer for you (or just distract you with awful jokes whenever you're ready).",
+          signoff: "Rooting for you always,"
+        },
+        {
+          id: "cant-sleep",
+          title: "Open when you can't sleep",
+          seal: "☾",
+          body: "Hey, night owl.\n\nIf your brain refuses to dim the lights tonight, try putting this phone down face-first after you finish reading, and picture this tiny room: gentle snow behind the window, crackling embers, warm gold fairy lights barely humming.\n\nTomorrow can wait for morning. You did enough today. Rest easy, Rekha.",
+          signoff: "Sweet dreams,"
+        },
+        {
+          id: "want-to-smile",
+          title: "Open when you want to smile",
+          seal: "★",
+          body: "Quick official reminder:\n\nSomeone spent way too long adjusting low-poly fairy lights and virtual Christmas tree ornaments just so you'd have a tiny cozy room of your own on your phone.\n\nIf that doesn't earn at least a tiny smirk, please tap the snowy window one more time and pretend I'm awkwardly handing you hot chocolate.",
+          signoff: "With a very big grin,"
+        }
+      ],
+
+      /* ---------------------------------------------------------------
+         4. HIDDEN EASTER EGGS (3 total — badge shows once 1st is found)
+         --------------------------------------------------------------- */
+      easterEggs: {
+        star: {
+          title: "Every Second Since Us",
+          eyebrow: "Secret 1 · The Star on the Tree",
+          hint: "Look high above the branches where the brightest light sits.",
+          message: "From that exact moment at 8:44 PM on December 1st, my favorite timer quietly began. Still feels unreal how quickly you became my favorite part of the day."
+        },
+        ember: {
+          title: "The Warmest Inside Secret",
+          eyebrow: "Secret 2 · Fireplace Ember",
+          hint: "Watch the cozy fire closely — one ember glows a little brighter.",
+          // <-- Replace with your favorite inside joke or secret note!
+          message: "Okay, confession: I'm terrible at keeping it cool around you. Every time we laugh over nothing, I genuinely replay it in my head later like a highlight reel. You're officially my favorite cozy distraction, Rekha."
+        },
+        window: {
+          title: "Extra Snowfall Magic",
+          eyebrow: "Secret 3 · The Twilight Window",
+          hint: "Tap the quiet snowy night outside the glass.",
+          messageOn: "A little extra snow, just for you — making tonight feel a bit more like a movie.",
+          messageOff: "Snow settled back to a gentle drift. Tap the window anytime you want more magic."
+        },
+        allFoundToast: "You found all 3 hidden secrets — I knew you'd notice the little details."
+      }
+    };
+
+    /* =====================================================================
+       STATE & PERSISTENCE (safe localStorage wrapper)
+       ===================================================================== */
+    const STORAGE_KEY = "rekha_xmas_room_v1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            openedGifts: Array.isArray(parsed.openedGifts) ? parsed.openedGifts : [],
+            openedLetters: Array.isArray(parsed.openedLetters) ? parsed.openedLetters : [],
+            foundEggs: Array.isArray(parsed.foundEggs) ? parsed.foundEggs : []
+          };
+        }
+      } catch (_) {}
+      return { openedGifts: [], openedLetters: [], foundEggs: [] };
+    }
+
+    const appState = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (_) {}
+    }
+
+    // Jar shuffle deck (never repeats immediately, cycles through all slips cleanly)
+    let jarDeck = [];
+    let jarDrawnCount = 0;
+    let lastJarReason = null;
+
+    function refillJarDeck() {
+      const indices = GIFT_CONFIG.jarReasons.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      // Prevent back-to-back repeat across cycle boundaries
+      if (indices.length > 1 && indices[indices.length - 1] === lastJarReason) {
+        [indices[0], indices[indices.length - 1]] = [indices[indices.length - 1], indices[0]];
+      }
+      jarDeck = indices;
+    }
+
+    function drawNextReason() {
+      if (jarDeck.length === 0) {
+        refillJarDeck();
+        jarDrawnCount = 0;
+      }
+      const idx = jarDeck.pop();
+      lastJarReason = idx;
+      jarDrawnCount += 1;
+      return {
+        text: GIFT_CONFIG.jarReasons[idx],
+        num: jarDrawnCount,
+        total: GIFT_CONFIG.jarReasons.length
+      };
+    }
+
+    let extraSnowActive = false;
+    let clockIntervalId = null;
+    let toastTimerId = null;
+    let allEggsCelebrated = appState.foundEggs.length >= 3;
+
+    /* =====================================================================
+       POPULATE CONFIG TEXT INTO DOM
+       ===================================================================== */
+    function initConfigText() {
+      document.title = `A Little Christmas Room for ${GIFT_CONFIG.herName}`;
+      document.getElementById("curtain-eyebrow").textContent = GIFT_CONFIG.curtain.eyebrow;
+      document.getElementById("curtain-title").textContent = GIFT_CONFIG.curtain.title;
+      document.getElementById("curtain-subtitle").textContent = GIFT_CONFIG.curtain.subtitle;
+      document.getElementById("enter-btn").textContent = GIFT_CONFIG.curtain.buttonLabel;
+      document.getElementById("curtain-hint").textContent = GIFT_CONFIG.curtain.hint;
+      document.getElementById("hud-title-text").textContent = GIFT_CONFIG.hud.pillText;
+      document.getElementById("ambient-tip").textContent = GIFT_CONFIG.hud.ambientTip;
+      document.getElementById("jar-modal-title").textContent = GIFT_CONFIG.jarTitle;
+      document.getElementById("jar-draw-btn").textContent = GIFT_CONFIG.jarButtonLabel;
+      document.getElementById("jar-counter").textContent = `${GIFT_CONFIG.jarReasons.length} folded slips waiting`;
+      document.getElementById("letters-subtitle").textContent = GIFT_CONFIG.lettersSubtitle;
+      document.getElementById("timer-since").textContent = GIFT_CONFIG.startDateLabel;
+      document.getElementById("star-eyebrow").textContent = GIFT_CONFIG.easterEggs.star.eyebrow;
+      document.getElementById("star-modal-title").textContent = GIFT_CONFIG.easterEggs.star.title;
+      document.getElementById("star-modal-message").textContent = GIFT_CONFIG.easterEggs.star.message;
+      document.getElementById("ember-eyebrow").textContent = GIFT_CONFIG.easterEggs.ember.eyebrow;
+      document.getElementById("ember-modal-title").textContent = GIFT_CONFIG.easterEggs.ember.title;
+      document.getElementById("ember-modal-message").textContent = GIFT_CONFIG.easterEggs.ember.message;
+      renderEnvelopesGrid();
+      updateLettersDot();
+      updateEggBadge();
+    }
+
+    /* =====================================================================
+       PROCEDURAL WEB AUDIO API — MUSIC BOX & CHIMES (MUTED BY DEFAULT)
+       ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let muted = true;
+      let loopTimer = null;
+      let noteIdx = 0;
+
+      // Gentle dreamy winter lullaby in F major / D minor warmth (MIDI frequencies)
+      const MELODY = [
+        [659.25, 0.9], [783.99, 0.45], [659.25, 0.45], [587.33, 0.9],
+        [523.25, 0.9], [587.33, 0.45], [659.25, 0.45], [523.25, 1.35],
+        [587.33, 0.9], [659.25, 0.45], [698.46, 0.45], [783.99, 0.9],
+        [659.25, 0.9], [587.33, 0.9], [523.25, 1.5],
+        [440.00, 0.9], [523.25, 0.45], [587.33, 0.45], [659.25, 0.9],
+        [587.33, 0.9], [523.25, 0.45], [493.88, 0.45], [440.00, 1.35],
+        [523.25, 0.9], [659.25, 0.45], [587.33, 0.45], [523.25, 0.9],
+        [493.88, 0.9], [392.00, 0.9], [523.25, 1.8]
+      ];
+
+      function ensureCtx() {
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+            masterGain = ctx.createGain();
+            masterGain.gain.value = muted ? 0 : 0.24;
+            masterGain.connect(ctx.destination);
+          }
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function bell(freq, duration = 1.6, volume = 0.14, delay = 0) {
+        if (muted) return;
+        const c = ensureCtx();
+        if (!c || !masterGain) return;
+        try {
+          const now = c.currentTime + delay;
+          const osc1 = c.createOscillator();
+          const osc2 = c.createOscillator();
+          const g1 = c.createGain();
+          const g2 = c.createGain();
+
+          osc1.type = "sine";
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          g1.gain.setValueAtTime(0.0001, now);
+          g1.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+          g1.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          g2.gain.setValueAtTime(0.0001, now);
+          g2.gain.exponentialRampToValueAtTime(volume * 0.18, now + 0.01);
+          g2.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.45);
+
+          osc1.connect(g1).connect(masterGain);
+          osc2.connect(g2).connect(masterGain);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + duration + 0.05);
+          osc2.stop(now + duration + 0.05);
+        } catch (_) {}
+      }
+
+      function scheduleNextMusicBoxNote() {
+        if (muted) return;
+        const [freq, beats] = MELODY[noteIdx];
+        bell(freq, 2.2, 0.085, 0);
+        // Subtle warm lower harmony every 4th note
+        if (noteIdx % 4 === 0) {
+          bell(freq * 0.5, 2.6, 0.032, 0.02);
+        }
+        noteIdx = (noteIdx + 1) % MELODY.length;
+        loopTimer = window.setTimeout(scheduleNextMusicBoxNote, beats * 640);
+      }
+
+      function toggle() {
+        muted = !muted;
+        const c = ensureCtx();
+        if (c && masterGain) {
+          try {
+            masterGain.gain.cancelScheduledValues(c.currentTime);
+            masterGain.gain.setTargetAtTime(muted ? 0 : 0.28, c.currentTime, 0.06);
+          } catch (_) {}
+        }
+        if (muted) {
+          if (loopTimer) {
+            clearTimeout(loopTimer);
+            loopTimer = null;
+          }
+        } else {
+          bell(523.25, 0.9, 0.12, 0);
+          bell(659.25, 1.1, 0.1, 0.09);
+          if (loopTimer) clearTimeout(loopTimer);
+          loopTimer = window.setTimeout(scheduleNextMusicBoxNote, 480);
+        }
+        return !muted;
+      }
+
+      function play(type) {
+        if (muted) return;
+        if (type === "gift") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(f, 1.4, 0.11, i * 0.065));
+        } else if (type === "jar") {
+          bell(880, 0.7, 0.09, 0);
+          bell(1174.66, 0.95, 0.075, 0.07);
+        } else if (type === "envelope") {
+          [440, 554.37, 659.25].forEach((f, i) => bell(f, 1.5, 0.09, i * 0.09));
+        } else if (type === "star") {
+          [523.25, 659.25, 783.99, 987.77, 1318.5].forEach((f, i) => bell(f, 1.9, 0.095, i * 0.075));
+        } else if (type === "ember") {
+          [392.0, 493.88, 587.33].forEach((f, i) => bell(f, 1.6, 0.09, i * 0.08));
+        } else if (type === "snow") {
+          [1046.5, 1318.5, 1567.98, 1174.66].forEach((f, i) => bell(f, 1.2, 0.065, i * 0.07));
+        } else if (type === "allEggs") {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => bell(f, 2.2, 0.1, i * 0.085));
+        }
+      }
+
+      return { toggle, play, isMuted: () => muted };
+    })();
+
+    /* =====================================================================
+       2D CANVAS FX ENGINE (GOLD CONFETTI & SOFT FOREGROUND SNOW)
+       ===================================================================== */
+    const FX = (() => {
+      const canvas = document.getElementById("fx-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const confetti = [];
+      const fgSnow = [];
+      let rafId = null;
+      let running = false;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      function spawnConfettiBurst(originX = 0.5, originY = 0.48, count = 58, palette = null) {
+        const colors = palette || ["#f4be6a", "#ffe6b3", "#e8a556", "#d96a78", "#fff5e4"];
+        const cx = originX * width;
+        const cy = originY * height;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.6 + Math.random() * 6.8;
+          confetti.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (2.8 + Math.random() * 3.0),
+            w: 5 + Math.random() * 5,
+            h: 3 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.22,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            gravity: 0.11 + Math.random() * 0.06,
+            drag: 0.985,
+            life: 0,
+            maxLife: 82 + Math.random() * 52,
+            shape: Math.random() > 0.3 ? "rect" : "circle"
+          });
+        }
+        startLoop();
+      }
+
+      function spawnSoftSnowShower(count = 44) {
+        for (let i = 0; i < count; i++) {
+          fgSnow.push({
+            x: Math.random() * width,
+            y: -15 - Math.random() * height * 0.4,
+            r: 1.5 + Math.random() * 3.2,
+            vx: (Math.random() - 0.5) * 0.85,
+            vy: 0.8 + Math.random() * 1.45,
+            wobble: Math.random() * Math.PI * 2,
+            alpha: 0.45 + Math.random() * 0.48
+          });
+        }
+        startLoop();
+      }
+
+      function step() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const p = confetti[i];
+          p.life += 1;
+          p.vy += p.gravity;
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.rotSpeed;
+          const fade = Math.max(0, 1 - Math.max(0, p.life - p.maxLife * 0.58) / (p.maxLife * 0.42));
+          ctx.save();
+          ctx.globalAlpha = fade * p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === "rect") {
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.h * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          if (p.life >= p.maxLife || p.y > height + 40) {
+            confetti.splice(i, 1);
+          }
+        }
+
+        for (let i = fgSnow.length - 1; i >= 0; i--) {
+          const s = fgSnow[i];
+          s.wobble += 0.025;
+          s.x += s.vx + Math.sin(s.wobble) * 0.55;
+          s.y += s.vy;
+          ctx.save();
+          ctx.globalAlpha = s.alpha;
+          ctx.fillStyle = "#fff8ee";
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          if (s.y > height + 20) {
+            if (extraSnowActive && fgSnow.length <= 58) {
+              s.y = -12;
+              s.x = Math.random() * width;
+            } else {
+              fgSnow.splice(i, 1);
+            }
+          }
+        }
+
+        if (confetti.length > 0 || fgSnow.length > 0) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          running = false;
+          rafId = null;
+        }
+      }
+
+      function startLoop() {
+        if (!running) {
+          running = true;
+          rafId = requestAnimationFrame(step);
+        }
+      }
+
+      return { spawnConfettiBurst, spawnSoftSnowShower };
+    })();
+
+    /* =====================================================================
+       UI HELPERS (MODALS, TOAST, EASTER EGGS, CLOCK)
+       ===================================================================== */
+    function showToast(htmlText, duration = 3800) {
+      const el = document.getElementById("toast");
+      el.innerHTML = htmlText;
+      el.classList.add("show");
+      if (toastTimerId) clearTimeout(toastTimerId);
+      toastTimerId = window.setTimeout(() => {
+        el.classList.remove("show");
+      }, duration);
+    }
+
+    function openModal(id) {
+      closeAllModals(false);
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.add("open");
+      if (id === "star-modal") startClockTicker();
+    }
+
+    function closeAllModals(stopClock = true) {
+      document.querySelectorAll(".modal-overlay.open").forEach((m) => m.classList.remove("open"));
+      if (stopClock && clockIntervalId) {
+        clearInterval(clockIntervalId);
+        clockIntervalId = null;
+      }
+    }
+
+    function markEggFound(eggKey) {
+      const isNew = !appState.foundEggs.includes(eggKey);
+      if (isNew) {
+        appState.foundEggs.push(eggKey);
+        saveState();
+        updateEggBadge();
+        if (appState.foundEggs.length === 3 && !allEggsCelebrated) {
+          allEggsCelebrated = true;
+          window.setTimeout(() => {
+            SoundFX.play("allEggs");
+            FX.spawnConfettiBurst(0.5, 0.32, 72, ["#ffe7aa", "#f4be6a", "#fff7eb", "#e38c99"]);
+            showToast(`<strong>3 / 3 Secrets Found!</strong> ${GIFT_CONFIG.easterEggs.allFoundToast}`, 5200);
+          }, 850);
+        }
+      }
+    }
+
+    function updateEggBadge() {
+      const badge = document.getElementById("egg-badge");
+      const text = document.getElementById("egg-badge-text");
+      const count = appState.foundEggs.length;
+      text.textContent = `${count} / 3`;
+      if (count > 0) {
+        badge.classList.add("visible");
+      }
+      if (count >= 3) {
+        badge.classList.add("complete");
+      }
+    }
+
+    function openEggsProgressModal() {
+      const list = document.getElementById("egg-list");
+      list.innerHTML = "";
+      const entries = [
+        { key: "star", icon: "★", title: "The Glowing Star", hint: GIFT_CONFIG.easterEggs.star.hint },
+        { key: "ember", icon: "✦", title: "Fireplace Ember", hint: GIFT_CONFIG.easterEggs.ember.hint },
+        { key: "window", icon: "❄", title: "Snowy Twilight Window", hint: GIFT_CONFIG.easterEggs.window.hint }
+      ];
+      entries.forEach((e) => {
+        const found = appState.foundEggs.includes(e.key);
+        const row = document.createElement("div");
+        row.className = "egg-item" + (found ? " found" : "");
+        row.innerHTML = `
+          <div class="egg-icon">${found ? "✓" : e.icon}</div>
+          <div>
+            <div class="egg-item-title">${found ? e.title : "Hidden Secret"}</div>
+            <div class="egg-item-hint">${found ? "Discovered" : e.hint}</div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+      document.getElementById("eggs-modal-subtitle").textContent =
+        appState.foundEggs.length >= 3
+          ? "You found every single secret tucked in this room."
+          : `${appState.foundEggs.length} of 3 hidden secrets found so far.`;
+      openModal("eggs-modal");
+    }
+
+    function updateLettersDot() {
+      const dot = document.getElementById("letters-unread-dot");
+      const allRead = appState.openedLetters.length >= GIFT_CONFIG.openWhenLetters.length;
+      dot.classList.toggle("hidden", allRead);
+    }
+
+    function renderEnvelopesGrid() {
+      const grid = document.getElementById("envelopes-grid");
+      grid.innerHTML = "";
+      GIFT_CONFIG.openWhenLetters.forEach((letter) => {
+        const opened = appState.openedLetters.includes(letter.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "envelope-tile" + (opened ? " opened" : "");
+        btn.innerHTML = `
+          <div class="mini-env">
+            <div class="mini-seal">${opened ? "✓" : letter.seal}</div>
+          </div>
+          <div class="env-tile-title">${letter.title}</div>
+          <div class="env-tile-meta">${opened ? "Opened" : "Sealed"}</div>
+        `;
+        btn.addEventListener("click", () => openSingleLetter(letter));
+        grid.appendChild(btn);
+      });
+    }
+
+    let letterRevealTimer = null;
+    function openSingleLetter(letter) {
+      if (letterRevealTimer) clearTimeout(letterRevealTimer);
+      const gridView = document.getElementById("letters-grid-view");
+      const reader = document.getElementById("letter-reader");
+      const wrap = document.getElementById("env-3d-wrap");
+      const sheet = document.getElementById("opened-letter-sheet");
+
+      gridView.style.display = "none";
+      reader.classList.add("active");
+      wrap.classList.remove("opening", "revealed");
+      sheet.classList.remove("show");
+      document.getElementById("env-sliding-title").textContent = letter.title;
+
+      if (!appState.openedLetters.includes(letter.id)) {
+        appState.openedLetters.push(letter.id);
+        saveState();
+        updateLettersDot();
+        renderEnvelopesGrid();
+      }
+
+      SoundFX.play("envelope");
+      FX.spawnSoftSnowShower(28);
+      FX.spawnConfettiBurst(0.5, 0.44, 34, ["#ffe7b8", "#f4be6a", "#fff7ea", "#e88f9a"]);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          wrap.classList.add("opening");
+        });
+      });
+
+      letterRevealTimer = window.setTimeout(() => {
+        document.getElementById("letter-heading").textContent = letter.title;
+        document.getElementById("letter-text").textContent = letter.body;
+        document.getElementById("letter-signoff").textContent = `${letter.signoff} ${GIFT_CONFIG.myName}`;
+        wrap.classList.add("revealed");
+        sheet.classList.add("show");
+      }, 820);
+    }
+
+    function openLettersOverlay() {
+      if (letterRevealTimer) clearTimeout(letterRevealTimer);
+      document.getElementById("letters-grid-view").style.display = "block";
+      document.getElementById("letter-reader").classList.remove("active");
+      renderEnvelopesGrid();
+      openModal("letters-modal");
+    }
+
+    function openGiftModal(index) {
+      const gift = GIFT_CONFIG.presents[index];
+      if (!gift) return;
+      document.getElementById("gift-modal-eyebrow").textContent = gift.tag;
+      document.getElementById("gift-modal-title").textContent = gift.title;
+      document.getElementById("gift-voucher-label").textContent = gift.voucherLabel;
+      document.getElementById("gift-voucher-title").textContent = gift.voucherTitle;
+      document.getElementById("gift-voucher-sub").textContent = gift.voucherSub;
+      document.getElementById("gift-modal-message").textContent = gift.message;
+
+      const dotsWrap = document.getElementById("gift-dots");
+      const openedCount = appState.openedGifts.length;
+      dotsWrap.innerHTML = GIFT_CONFIG.presents
+        .map((p) => `<span class="gift-dot${appState.openedGifts.includes(p.id) ? " opened" : ""}"></span>`)
+        .join("") + `<span style="margin-left:6px;">${openedCount} / ${GIFT_CONFIG.presents.length} opened</span>`;
+
+      openModal("gift-modal");
+    }
+
+    function updateClockOnce() {
+      const startMs = Date.parse(GIFT_CONFIG.startDate);
+      const nowMs = Date.now();
+      let diffSec = Math.max(0, Math.floor((nowMs - startMs) / 1000));
+      const days = Math.floor(diffSec / 86400);
+      diffSec -= days * 86400;
+      const hours = Math.floor(diffSec / 3600);
+      diffSec -= hours * 3600;
+      const mins = Math.floor(diffSec / 60);
+      const secs = diffSec - mins * 60;
+
+      document.getElementById("t-days").textContent = String(days);
+      document.getElementById("t-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("t-minutes").textContent = String(mins).padStart(2, "0");
+      document.getElementById("t-seconds").textContent = String(secs).padStart(2, "0");
+    }
+
+    function startClockTicker() {
+      updateClockOnce();
+      if (clockIntervalId) clearInterval(clockIntervalId);
+      clockIntervalId = window.setInterval(updateClockOnce, 1000);
+    }
+
+    function setupUIEvents() {
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeAllModals());
+      });
+
+      document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) closeAllModals();
+        });
+      });
+
+      document.getElementById("open-when-btn").addEventListener("click", openLettersOverlay);
+      document.getElementById("back-to-envelopes-btn").addEventListener("click", () => {
+        if (letterRevealTimer) clearTimeout(letterRevealTimer);
+        document.getElementById("letters-grid-view").style.display = "block";
+        document.getElementById("letter-reader").classList.remove("active");
+      });
+
+      document.getElementById("egg-badge").addEventListener("click", openEggsProgressModal);
+
+      document.getElementById("jar-draw-btn").addEventListener("click", () => {
+        const res = drawNextReason();
+        const jarWrap = document.getElementById("jar-svg-wrap");
+        const slip = document.getElementById("paper-slip");
+        const placeholder = document.getElementById("slip-placeholder");
+
+        jarWrap.classList.remove("shake");
+        void jarWrap.offsetWidth;
+        jarWrap.classList.add("shake");
+
+        placeholder.style.display = "none";
+        slip.style.display = "block";
+        slip.classList.remove("pop-in");
+        void slip.offsetWidth;
+        document.getElementById("paper-slip-text").textContent = `“${res.text}”`;
+        slip.classList.add("pop-in");
+
+        document.getElementById("jar-counter").textContent = `Slip ${res.num} / ${res.total}`;
+        SoundFX.play("jar");
+        FX.spawnConfettiBurst(0.5, 0.42, 18, ["#ffe7b2", "#f4be6a", "#fff7ea"]);
+      });
+
+      document.getElementById("sound-toggle").addEventListener("click", () => {
+        const on = SoundFX.toggle();
+        const btn = document.getElementById("sound-toggle");
+        btn.classList.toggle("active", on);
+        document.getElementById("sound-icon-on").style.display = on ? "block" : "none";
+        document.getElementById("sound-icon-off").style.display = on ? "none" : "block";
+        showToast(on ? "Music box playing softly." : "Sound muted.", 2000);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAllModals();
+      });
+    }
+
+    initConfigText();
+    setupUIEvents();
+
+    /* =====================================================================
+       THREE.JS COZY CHRISTMAS ROOM (PROCEDURAL GEOMETRY + TEXTURES)
+       ===================================================================== */
+    function init3DRoom() {
+      if (typeof THREE === "undefined") {
+        document.getElementById("webgl-fallback").style.display = "flex";
+        document.getElementById("welcome-curtain").classList.add("hidden");
+        return;
+      }
+
+      const canvas = document.getElementById("scene-canvas");
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: false,
+          powerPreference: "high-performance"
+        });
+      } catch (_) {
+        document.getElementById("webgl-fallback").style.display = "flex";
+        document.getElementById("welcome-curtain").classList.add("hidden");
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      canvas.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+      });
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x160e0a);
+      scene.fog = new THREE.FogExp2(0x160e0a, 0.048);
+
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 60);
+
+      // ----- Procedural Canvas Textures -----
+      function makeWoodTexture() {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        const g = c.getContext("2d");
+        g.fillStyle = "#3f2619";
+        g.fillRect(0, 0, 512, 512);
+        const plankH = 64;
+        for (let row = 0; row < 8; row++) {
+          const y = row * plankH;
+          const toneShift = (row % 3 - 1) * 8 + (Math.random() - 0.5) * 10;
+          const r = Math.min(255, Math.max(0, 74 + toneShift));
+          const gr = Math.min(255, Math.max(0, 44 + toneShift * 0.65));
+          const b = Math.min(255, Math.max(0, 29 + toneShift * 0.45));
+          g.fillStyle = `rgb(${r | 0},${gr | 0},${b | 0})`;
+          g.fillRect(0, y, 512, plankH - 2);
+          // Wood grain streaks
+          for (let s = 0; s < 14; s++) {
+            g.strokeStyle = `rgba(28, 14, 8, ${0.09 + Math.random() * 0.1})`;
+            g.lineWidth = 1 + Math.random() * 1.4;
+            g.beginPath();
+            const gy = y + 4 + Math.random() * (plankH - 10);
+            g.moveTo(0, gy);
+            g.bezierCurveTo(170, gy + (Math.random() - 0.5) * 6, 340, gy + (Math.random() - 0.5) * 6, 512, gy);
+            g.stroke();
+          }
+          // Plank seams
+          g.fillStyle = "rgba(18, 9, 5, 0.55)";
+          g.fillRect(0, y + plankH - 2, 512, 2);
+          const seamX = ((row * 173 + 90) % 440) + 36;
+          g.fillRect(seamX, y, 2, plankH);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 2.5);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeWallTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const g = c.getContext("2d");
+        const grad = g.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0, "#31201a");
+        grad.addColorStop(0.55, "#3a251d");
+        grad.addColorStop(1, "#2a1913");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 256, 256);
+        // Subtle vertical wainscot panels on lower third
+        g.fillStyle = "rgba(255, 224, 185, 0.03)";
+        g.fillRect(0, 174, 256, 82);
+        for (let x = 0; x < 256; x += 32) {
+          g.fillStyle = "rgba(12, 6, 4, 0.2)";
+          g.fillRect(x, 174, 2, 82);
+          g.fillStyle = "rgba(255, 220, 175, 0.04)";
+          g.fillRect(x + 2, 174, 2, 82);
+        }
+        // Chair rail
+        g.fillStyle = "#4c3226";
+        g.fillRect(0, 170, 256, 6);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.repeat.set(2.5, 1);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeRugTexture() {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        const g = c.getContext("2d");
+        const cx = 256, cy = 256;
+        g.fillStyle = "#6e2a33";
+        g.fillRect(0, 0, 512, 512);
+
+        const rings = [
+          { r: 248, col: "#541f27" },
+          { r: 234, col: "#e4d0ad" },
+          { r: 222, col: "#7a2c36" },
+          { r: 196, col: "#8a333f" },
+          { r: 176, col: "#d9b677" },
+          { r: 168, col: "#6b2630" },
+          { r: 120, col: "#7b2d38" },
+          { r: 96, col: "#dfc79f" },
+          { r: 86, col: "#6a252e" }
+        ];
+        rings.forEach((ring) => {
+          g.fillStyle = ring.col;
+          g.beginPath();
+          g.arc(cx, cy, ring.r, 0, Math.PI * 2);
+          g.fill();
+        });
+
+        // Subtle dashed stitched ring
+        g.strokeStyle = "rgba(255, 240, 208, 0.55)";
+        g.lineWidth = 4;
+        g.setLineDash([12, 12]);
+        g.beginPath();
+        g.arc(cx, cy, 208, 0, Math.PI * 2);
+        g.stroke();
+        g.setLineDash([]);
+
+        // Tiny gold diamonds around border
+        g.fillStyle = "rgba(244, 198, 118, 0.72)";
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const x = cx + Math.cos(a) * 144;
+          const y = cy + Math.sin(a) * 144;
+          g.save();
+          g.translate(x, y);
+          g.rotate(a);
+          g.fillRect(-5, -5, 10, 10);
+          g.restore();
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeStoneTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const g = c.getContext("2d");
+        g.fillStyle = "#483a34";
+        g.fillRect(0, 0, 256, 256);
+        const rows = 8;
+        const rh = 32;
+        for (let r = 0; r < rows; r++) {
+          const offset = (r % 2) * 32;
+          for (let col = -1; col < 5; col++) {
+            const x = col * 64 + offset;
+            const y = r * rh;
+            const shift = (Math.random() - 0.5) * 22;
+            const cr = Math.round(98 + shift);
+            const cg = Math.round(80 + shift * 0.85);
+            const cb = Math.round(70 + shift * 0.75);
+            g.fillStyle = `rgb(${cr},${cg},${cb})`;
+            g.fillRect(x + 2, y + 2, 60, rh - 4);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeTwilightTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const g = c.getContext("2d");
+        const grad = g.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0, "#0c152e");
+        grad.addColorStop(0.55, "#19284a");
+        grad.addColorStop(0.84, "#314266");
+        grad.addColorStop(1, "#505d7f");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 256, 256);
+
+        // Soft distant snowy hill silhouettes
+        g.fillStyle = "#22314f";
+        g.beginPath();
+        g.moveTo(0, 256);
+        g.lineTo(0, 206);
+        g.quadraticCurveTo(75, 178, 155, 202);
+        g.quadraticCurveTo(212, 185, 256, 204);
+        g.lineTo(256, 256);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = "#485978";
+        g.beginPath();
+        g.moveTo(0, 256);
+        g.lineTo(0, 224);
+        g.quadraticCurveTo(90, 204, 180, 226);
+        g.quadraticCurveTo(228, 212, 256, 224);
+        g.lineTo(256, 256);
+        g.closePath();
+        g.fill();
+
+        // Twinkling stars
+        for (let i = 0; i < 42; i++) {
+          const sx = Math.random() * 256;
+          const sy = Math.random() * 170;
+          const sr = 0.7 + Math.random() * 1.4;
+          g.fillStyle = `rgba(255, 248, 225, ${0.4 + Math.random() * 0.55})`;
+          g.beginPath();
+          g.arc(sx, sy, sr, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Crescent moon with soft halo
+        const mx = 186, my = 62;
+        const halo = g.createRadialGradient(mx, my, 4, mx, my, 44);
+        halo.addColorStop(0, "rgba(255, 244, 210, 0.55)");
+        halo.addColorStop(0.5, "rgba(210, 225, 255, 0.14)");
+        halo.addColorStop(1, "rgba(210, 225, 255, 0)");
+        g.fillStyle = halo;
+        g.beginPath();
+        g.arc(mx, my, 44, 0, Math.PI * 2);
+        g.fill();
+
+        g.fillStyle = "#fff3d1";
+        g.beginPath();
+        g.arc(mx, my, 16, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "#14203e";
+        g.beginPath();
+        g.arc(mx + 6.5, my - 3.5, 13.5, 0, Math.PI * 2);
+        g.fill();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeGlowSpriteTexture(innerColor = "rgba(255,232,175,1)", midColor = "rgba(255,188,92,0.4)") {
+        const c = document.createElement("canvas");
+        c.width = 128;
+        c.height = 128;
+        const g = c.getContext("2d");
+        const grad = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+        grad.addColorStop(0, innerColor);
+        grad.addColorStop(0.35, midColor);
+        grad.addColorStop(1, "rgba(255,180,80,0)");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+
+      function makeCheckBadgeTexture() {
+        const c = document.createElement("canvas");
+        c.width = 96;
+        c.height = 96;
+        const g = c.getContext("2d");
+        g.fillStyle = "rgba(32, 20, 13, 0.88)";
+        g.beginPath();
+        g.arc(48, 48, 38, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "#f4be6a";
+        g.lineWidth = 6;
+        g.stroke();
+        g.strokeStyle = "#ffe9be";
+        g.lineWidth = 8;
+        g.lineCap = "round";
+        g.lineJoin = "round";
+        g.beginPath();
+        g.moveTo(30, 49);
+        g.lineTo(43, 62);
+        g.lineTo(66, 36);
+        g.stroke();
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeShadowDiscTexture() {
+        const c = document.createElement("canvas");
+        c.width = 128;
+        c.height = 128;
+        const g = c.getContext("2d");
+        const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+        grad.addColorStop(0, "rgba(6, 3, 2, 0.55)");
+        grad.addColorStop(0.6, "rgba(6, 3, 2, 0.2)");
+        grad.addColorStop(1, "rgba(6, 3, 2, 0)");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+
+      const glowTexWarm = makeGlowSpriteTexture("rgba(255,244,210,1)", "rgba(255,194,95,0.42)");
+      const glowTexAmber = makeGlowSpriteTexture("rgba(255,220,150,1)", "rgba(255,120,45,0.45)");
+      const glowTexRose = makeGlowSpriteTexture("rgba(255,210,195,1)", "rgba(255,115,65,0.48)");
+      const checkTex = makeCheckBadgeTexture();
+      const shadowTex = makeShadowDiscTexture();
+
+      function addSoftShadow(x, z, rx, rz, opacity = 0.65) {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(rx, rz),
+          new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity, depthWrite: false })
+        );
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.008, z);
+        scene.add(m);
+      }
+
+      // ----- Interactive Registry -----
+      const interactables = [];
+      function registerHitbox(mesh, type, id, label) {
+        mesh.userData.interactiveType = type;
+        mesh.userData.interactiveId = id;
+        mesh.userData.label = label;
+        interactables.push(mesh);
+      }
+
+      // ----- Lighting -----
+      const hemi = new THREE.HemisphereLight(0x8fa3cf, 0x3b2216, 0.68);
+      scene.add(hemi);
+
+      const moonDirLight = new THREE.DirectionalLight(0xaec4f2, 0.52);
+      moonDirLight.position.set(3.2, 4.6, -2.5);
+      scene.add(moonDirLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffd7a3, 0.72);
+      keyLight.position.set(2.4, 5.4, 4.2);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 16;
+      keyLight.shadow.camera.left = -4.5;
+      keyLight.shadow.camera.right = 4.5;
+      keyLight.shadow.camera.top = 5;
+      keyLight.shadow.camera.bottom = -2;
+      keyLight.shadow.bias = -0.001;
+      scene.add(keyLight);
+
+      // Warm flickering fireplace light
+      const fireLight = new THREE.PointLight(0xff9240, 2.2, 7.8, 1.5);
+      fireLight.position.set(-1.38, 0.78, -1.9);
+      scene.add(fireLight);
+
+      // Warm ambient corner lamp light
+      const lampLight = new THREE.PointLight(0xffc978, 1.25, 7.0, 1.6);
+      lampLight.position.set(2.65, 2.05, -1.8);
+      scene.add(lampLight);
+
+      // Tree warm inner glow
+      const treeLight = new THREE.PointLight(0xffd38a, 1.05, 5.2, 1.6);
+      treeLight.position.set(0.0, 1.95, 0.25);
+      scene.add(treeLight);
+
+      // Cool moonlight tint spilling from window
+      const windowLight = new THREE.PointLight(0x88aae8, 0.65, 5.0, 1.6);
+      windowLight.position.set(1.55, 2.0, -2.35);
+      scene.add(windowLight);
+
+      // ----- Room Architecture -----
+      const woodTex = makeWoodTexture();
+      const wallTex = makeWallTexture();
+
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(11.6, 0.16, 11.4),
+        new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.74, metalness: 0.04 })
+      );
+      floor.position.set(0, -0.08, 1.55);
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9, metalness: 0.02 });
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(9.6, 5.2, 0.18), wallMat);
+      backWall.position.set(0, 2.6, -3.15);
+      backWall.receiveShadow = true;
+      scene.add(backWall);
+
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 5.2, 8.6), wallMat);
+      leftWall.position.set(-4.35, 2.6, 1.1);
+      leftWall.receiveShadow = true;
+      scene.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 5.2, 8.6), wallMat);
+      rightWall.position.set(4.35, 2.6, 1.1);
+      rightWall.receiveShadow = true;
+      scene.add(rightWall);
+
+      // Baseboards
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x4c3023, roughness: 0.7 });
+      const backTrim = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.18, 0.06), trimMat);
+      backTrim.position.set(0, 0.09, -3.04);
+      scene.add(backTrim);
+      const leftTrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 8.4), trimMat);
+      leftTrim.position.set(-4.24, 0.09, 1.1);
+      scene.add(leftTrim);
+      const rightTrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 8.4), trimMat);
+      rightTrim.position.set(4.24, 0.09, 1.1);
+      scene.add(rightTrim);
+
+      // Cozy round rug
+      const rug = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.22, 2.26, 0.025, 42),
+        new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.96, metalness: 0.0 })
+      );
+      rug.position.set(0.0, 0.014, 0.12);
+      rug.receiveShadow = true;
+      scene.add(rug);
+
+      // ----- Cozy Fireplace (Back Left) -----
+      const stoneMat = new THREE.MeshStandardMaterial({ map: makeStoneTexture(), roughness: 0.92, metalness: 0.02 });
+      const hearthGroup = new THREE.Group();
+      hearthGroup.position.set(-1.38, 0, -2.72);
+      scene.add(hearthGroup);
+
+      // Base slab
+      const hearthBase = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.18, 0.92), stoneMat);
+      hearthBase.position.set(0, 0.09, 0.12);
+      hearthBase.receiveShadow = true;
+      hearthGroup.add(hearthBase);
+
+      // Left / Right pillars
+      const pillarL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.52, 0.62), stoneMat);
+      pillarL.position.set(-0.74, 0.85, -0.02);
+      pillarL.castShadow = true;
+      pillarL.receiveShadow = true;
+      hearthGroup.add(pillarL);
+
+      const pillarR = pillarL.clone();
+      pillarR.position.x = 0.74;
+      hearthGroup.add(pillarR);
+
+      // Top beam
+      const hearthTop = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.42, 0.62), stoneMat);
+      hearthTop.position.set(0, 1.4, -0.02);
+      hearthTop.receiveShadow = true;
+      hearthGroup.add(hearthTop);
+
+      // Dark firebox interior
+      const fireBox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.16, 1.12, 0.42),
+        new THREE.MeshStandardMaterial({ color: 0x1a0f0c, roughness: 0.98 })
+      );
+      fireBox.position.set(0, 0.7, -0.14);
+      hearthGroup.add(fireBox);
+
+      // Warm wooden mantle shelf
+      const mantleMat = new THREE.MeshStandardMaterial({ color: 0x5d3926, roughness: 0.66 });
+      const mantle = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.12, 0.76), mantleMat);
+      mantle.position.set(0, 1.66, 0.02);
+      mantle.castShadow = true;
+      mantle.receiveShadow = true;
+      hearthGroup.add(mantle);
+
+      // Evergreen garland across mantle
+      const garlandMat = new THREE.MeshStandardMaterial({ color: 0x264c3a, roughness: 0.85, flatShading: true });
+      for (let i = 0; i < 9; i++) {
+        const t = (i / 8) * 2 - 1;
+        const sprig = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), garlandMat);
+        sprig.position.set(t * 0.88, 1.72 - (1 - t * t) * 0.04, 0.36);
+        sprig.scale.set(1.2, 0.75, 0.8);
+        hearthGroup.add(sprig);
+      }
+
+      // Two cute knit stockings hanging from the mantle
+      function createStocking(colorHex, x) {
+        const g = new THREE.Group();
+        g.position.set(x, 1.6, 0.42);
+        const leg = new THREE.Mesh(
+          new THREE.BoxGeometry(0.15, 0.32, 0.08),
+          new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.88 })
+        );
+        leg.position.set(0, -0.22, 0);
+        g.add(leg);
+        const foot = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.12, 0.08),
+          new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.88 })
+        );
+        foot.position.set(0.05, -0.35, 0);
+        g.add(foot);
+        const cuff = new THREE.Mesh(
+          new THREE.BoxGeometry(0.18, 0.08, 0.095),
+          new THREE.MeshStandardMaterial({ color: 0xf6ebd8, roughness: 0.9 })
+        );
+        cuff.position.set(0, -0.06, 0);
+        g.add(cuff);
+        hearthGroup.add(g);
+      }
+      createStocking(0xb43747, -0.42);
+      createStocking(0x2f634c, 0.42);
+
+      // Tiny cozy wreath above the fireplace
+      const wreath = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.1, 8, 18),
+        new THREE.MeshStandardMaterial({ color: 0x26513c, roughness: 0.86, flatShading: true })
+      );
+      wreath.position.set(0, 2.48, -0.24);
+      hearthGroup.add(wreath);
+      const wreathBow = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.12, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0xc23e4d, roughness: 0.5 })
+      );
+      wreathBow.position.set(0, 2.1, -0.14);
+      hearthGroup.add(wreathBow);
+
+      // Candle pair on mantle
+      [-0.82, 0.82].forEach((cx) => {
+        const candle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.05, 0.22, 10),
+          new THREE.MeshStandardMaterial({ color: 0xf7ecd8, roughness: 0.65 })
+        );
+        candle.position.set(cx, 1.83, 0.08);
+        hearthGroup.add(candle);
+        const flame = new THREE.Mesh(
+          new THREE.ConeGeometry(0.025, 0.08, 8),
+          new THREE.MeshBasicMaterial({ color: 0xffd076 })
+        );
+        flame.position.set(cx, 1.97, 0.08);
+        hearthGroup.add(flame);
+      });
+
+      // Firewood logs
+      const logMat = new THREE.MeshStandardMaterial({ color: 0x4b2c1d, roughness: 0.9, flatShading: true });
+      const log1 = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.66, 7), logMat);
+      log1.rotation.z = Math.PI / 2;
+      log1.rotation.y = 0.25;
+      log1.position.set(0, 0.25, 0.02);
+      hearthGroup.add(log1);
+
+      const log2 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.075, 0.62, 7), logMat);
+      log2.rotation.z = Math.PI / 2;
+      log2.rotation.y = -0.32;
+      log2.position.set(0.02, 0.28, -0.06);
+      hearthGroup.add(log2);
+
+      // Animated layered flames
+      const flameGroup = new THREE.Group();
+      flameGroup.position.set(0, 0.3, -0.02);
+      hearthGroup.add(flameGroup);
+      const flames = [];
+      [
+        { x: 0, z: 0, r: 0.2, h: 0.56, col: 0xff6b24 },
+        { x: -0.14, z: 0.04, r: 0.14, h: 0.42, col: 0xff9330 },
+        { x: 0.13, z: 0.02, r: 0.13, h: 0.38, col: 0xff8a2c },
+        { x: 0, z: 0.04, r: 0.11, h: 0.36, col: 0xffde7a }
+      ].forEach((f, idx) => {
+        const mesh = new THREE.Mesh(
+          new THREE.ConeGeometry(f.r, f.h, 7),
+          new THREE.MeshBasicMaterial({ color: f.col, transparent: true, opacity: 0.92 })
+        );
+        mesh.position.set(f.x, f.h * 0.45, f.z);
+        mesh.userData = { baseH: f.h, phase: idx * 1.4 };
+        flameGroup.add(mesh);
+        flames.push(mesh);
+      });
+
+      const fireGlowSprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: glowTexAmber, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      fireGlowSprite.position.set(0, 0.52, 0.14);
+      fireGlowSprite.scale.set(1.85, 1.5, 1);
+      hearthGroup.add(fireGlowSprite);
+
+      // EASTER EGG 2: Glowing secret Heart Ember on the front hearth lip
+      const emberMesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.08, 0),
+        new THREE.MeshBasicMaterial({ color: 0xffb36c })
+      );
+      emberMesh.position.set(0.0, 0.25, 0.34);
+      hearthGroup.add(emberMesh);
+
+      const emberHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: glowTexRose, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      emberHalo.position.set(0.0, 0.25, 0.36);
+      emberHalo.scale.set(0.46, 0.46, 1);
+      hearthGroup.add(emberHalo);
+
+      const emberHitbox = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 8, 8),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      emberHitbox.position.set(0, 0.28, 0.36);
+      hearthGroup.add(emberHitbox);
+      registerHitbox(emberHitbox, "ember", "ember", "Glowing Ember");
+
+      // Firewood basket beside fireplace
+      const basket = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.2, 0.3, 10),
+        new THREE.MeshStandardMaterial({ color: 0x6b4528, roughness: 0.9, flatShading: true })
+      );
+      basket.position.set(-2.95, 0.15, -2.35);
+      basket.castShadow = true;
+      scene.add(basket);
+      for (let i = 0; i < 3; i++) {
+        const bl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.42, 6), logMat);
+        bl.position.set(-2.95 + (i - 1) * 0.07, 0.34, -2.35 + (i % 2) * 0.05);
+        bl.rotation.z = (i - 1) * 0.18;
+        scene.add(bl);
+      }
+
+      // Rising ember particles
+      const emberCount = 16;
+      const emberPos = new Float32Array(emberCount * 3);
+      const emberMeta = [];
+      for (let i = 0; i < emberCount; i++) {
+        emberPos[i * 3] = -1.38 + (Math.random() - 0.5) * 0.7;
+        emberPos[i * 3 + 1] = 0.4 + Math.random() * 0.8;
+        emberPos[i * 3 + 2] = -2.65 + (Math.random() - 0.5) * 0.25;
+        emberMeta.push({ speed: 0.25 + Math.random() * 0.3, phase: Math.random() * Math.PI * 2 });
+      }
+      const emberGeo = new THREE.BufferGeometry();
+      emberGeo.setAttribute("position", new THREE.BufferAttribute(emberPos, 3));
+      const emberPoints = new THREE.Points(
+        emberGeo,
+        new THREE.PointsMaterial({ color: 0xffba63, size: 0.05, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      scene.add(emberPoints);
+
+      // ----- Snowy Twilight Window (Back Right — Easter Egg 3) -----
+      const windowGroup = new THREE.Group();
+      windowGroup.position.set(1.42, 2.08, -3.02);
+      scene.add(windowGroup);
+
+      const skyPane = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.76, 1.86),
+        new THREE.MeshBasicMaterial({ map: makeTwilightTexture() })
+      );
+      skyPane.position.z = -0.02;
+      windowGroup.add(skyPane);
+
+      // Subtle falling snow right in front of the twilight sky pane
+      const winSnowCount = 90;
+      const winSnowPos = new Float32Array(winSnowCount * 3);
+      const winSnowVel = [];
+      for (let i = 0; i < winSnowCount; i++) {
+        winSnowPos[i * 3] = (Math.random() - 0.5) * 1.68;
+        winSnowPos[i * 3 + 1] = (Math.random() - 0.5) * 1.76;
+        winSnowPos[i * 3 + 2] = 0.01 + Math.random() * 0.03;
+        winSnowVel.push({ vy: 0.28 + Math.random() * 0.32, wobble: Math.random() * Math.PI * 2 });
+      }
+      const winSnowGeo = new THREE.BufferGeometry();
+      winSnowGeo.setAttribute("position", new THREE.BufferAttribute(winSnowPos, 3));
+      const winSnowMat = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.048,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false
+      });
+      const winSnowPoints = new THREE.Points(winSnowGeo, winSnowMat);
+      windowGroup.add(winSnowPoints);
+
+      // Window frame & mullions
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x5c3a28, roughness: 0.65 });
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.14, 0.14), frameMat);
+      topBar.position.set(0, 0.97, 0.04);
+      windowGroup.add(topBar);
+      const botSill = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.12, 0.24), frameMat);
+      botSill.position.set(0, -0.96, 0.08);
+      windowGroup.add(botSill);
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.02, 0.14), frameMat);
+      sideL.position.set(-0.92, 0, 0.04);
+      windowGroup.add(sideL);
+      const sideR = sideL.clone();
+      sideR.position.x = 0.92;
+      windowGroup.add(sideR);
+
+      // Mullion cross
+      const mullV = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.88, 0.08), frameMat);
+      mullV.position.z = 0.05;
+      windowGroup.add(mullV);
+      const mullH = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.055, 0.08), frameMat);
+      mullH.position.set(0, 0.05, 0.05);
+      windowGroup.add(mullH);
+
+      // Soft draped velvet curtains
+      const curtainMat = new THREE.MeshStandardMaterial({ color: 0x6f2632, roughness: 0.9, flatShading: true });
+      [-1.08, 1.08].forEach((cx) => {
+        const curt = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 2.24, 7), curtainMat);
+        curt.position.set(cx, -0.02, 0.12);
+        curt.scale.set(0.85, 1, 0.55);
+        windowGroup.add(curt);
+      });
+
+      const windowHitbox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9, 1.95, 0.24),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      windowHitbox.position.z = 0.05;
+      windowGroup.add(windowHitbox);
+      registerHitbox(windowHitbox, "window", "window", "Snowy Window");
+
+      // Extra indoor magic snowfall (shown when window Easter egg is toggled on)
+      const roomSnowCount = 150;
+      const roomSnowPos = new Float32Array(roomSnowCount * 3);
+      const roomSnowMeta = [];
+      for (let i = 0; i < roomSnowCount; i++) {
+        roomSnowPos[i * 3] = (Math.random() - 0.5) * 6.8;
+        roomSnowPos[i * 3 + 1] = Math.random() * 4.4;
+        roomSnowPos[i * 3 + 2] = (Math.random() - 0.5) * 4.8;
+        roomSnowMeta.push({ vy: 0.4 + Math.random() * 0.55, phase: Math.random() * Math.PI * 2 });
+      }
+      const roomSnowGeo = new THREE.BufferGeometry();
+      roomSnowGeo.setAttribute("position", new THREE.BufferAttribute(roomSnowPos, 3));
+      const roomSnowMat = new THREE.PointsMaterial({
+        color: 0xfff8ee,
+        size: 0.055,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false
+      });
+      const roomSnow = new THREE.Points(roomSnowGeo, roomSnowMat);
+      scene.add(roomSnow);
+
+      // ----- Warm Wall Fairy Lights Swags -----
+      const twinkleBulbs = [];
+      function addFairySwag(x1, y1, z1, x2, y2, z2, sag, count) {
+        const pts = [];
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const x = x1 + (x2 - x1) * t;
+          const z = z1 + (z2 - z1) * t;
+          const y = y1 + (y2 - y1) * t - Math.sin(t * Math.PI) * sag;
+          pts.push(new THREE.Vector3(x, y, z));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const wire = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 20, 0.008, 4, false),
+          new THREE.MeshBasicMaterial({ color: 0x3b2a20 })
+        );
+        scene.add(wire);
+
+        pts.forEach((p, idx) => {
+          if (idx === 0 || idx === pts.length - 1) return;
+          const col = idx % 2 === 0 ? 0xffe29c : 0xffc66c;
+          const bulb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.032, 6, 6),
+            new THREE.MeshBasicMaterial({ color: col })
+          );
+          bulb.position.copy(p);
+          scene.add(bulb);
+
+          const halo = new THREE.Sprite(
+            new THREE.SpriteMaterial({ map: glowTexWarm, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })
+          );
+          halo.position.copy(p);
+          halo.scale.set(0.24, 0.24, 1);
+          scene.add(halo);
+          twinkleBulbs.push({ bulb, halo, baseOp: 0.55, phase: Math.random() * Math.PI * 2, speed: 1.5 + Math.random() * 1.8 });
+        });
+      }
+      addFairySwag(-3.2, 3.65, -2.96, -0.2, 3.45, -2.96, 0.42, 9);
+      addFairySwag(-0.2, 3.45, -2.96, 3.1, 3.65, -2.96, 0.46, 10);
+
+      // ----- Cozy Floor Lamp (Back Right) -----
+      const lampGroup = new THREE.Group();
+      lampGroup.position.set(2.92, 0, -2.18);
+      scene.add(lampGroup);
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xb98d4b, roughness: 0.35, metalness: 0.72 });
+      const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.06, 14), brassMat);
+      lampBase.position.y = 0.03;
+      lampGroup.add(lampBase);
+      const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.85, 10), brassMat);
+      lampPole.position.y = 0.95;
+      lampGroup.add(lampPole);
+      const lampShade = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.2, 0.34, 0.38, 14, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffd596, side: THREE.DoubleSide })
+      );
+      lampShade.position.y = 1.88;
+      lampGroup.add(lampShade);
+      const lampGlow = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: glowTexWarm, transparent: true, opacity: 0.46, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      lampGlow.position.y = 1.86;
+      lampGlow.scale.set(1.4, 1.2, 1);
+      lampGroup.add(lampGlow);
+      addSoftShadow(2.92, -2.18, 0.9, 0.9, 0.5);
+
+      // ----- HERO: Decorated Low-Poly Christmas Tree -----
+      const treeGroup = new THREE.Group();
+      treeGroup.position.set(0.0, 0, -0.45);
+      scene.add(treeGroup);
+      addSoftShadow(0.0, -0.45, 2.55, 2.55, 0.65);
+
+      // Trunk & stand
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.21, 0.68, 9),
+        new THREE.MeshStandardMaterial({ color: 0x52311f, roughness: 0.92, flatShading: true })
+      );
+      trunk.position.y = 0.34;
+      trunk.castShadow = true;
+      treeGroup.add(trunk);
+
+      // Cozy cream tree skirt
+      const skirt = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.72, 0.85, 0.04, 20),
+        new THREE.MeshStandardMaterial({ color: 0xeadbc4, roughness: 0.95 })
+      );
+      skirt.position.y = 0.03;
+      skirt.receiveShadow = true;
+      treeGroup.add(skirt);
+
+      // Layered lush low-poly evergreen tiers
+      const treeTiers = [
+        { y: 1.02, r: 1.28, h: 1.18, col: 0x1d4b37, rot: 0.0 },
+        { y: 1.62, r: 1.04, h: 1.06, col: 0x22563e, rot: 0.4 },
+        { y: 2.16, r: 0.78, h: 0.94, col: 0x276246, rot: 0.9 },
+        { y: 2.62, r: 0.50, h: 0.78, col: 0x2e6f50, rot: 1.4 }
+      ];
+      treeTiers.forEach((t) => {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(t.r, t.h, 11),
+          new THREE.MeshStandardMaterial({ color: t.col, roughness: 0.82, metalness: 0.02, flatShading: true })
+        );
+        cone.position.y = t.y;
+        cone.rotation.y = t.rot;
+        cone.castShadow = true;
+        cone.receiveShadow = true;
+        treeGroup.add(cone);
+      });
+
+      // Spiral gold garland ribbon around the tree (hugs cones cleanly below star)
+      const garlandPts = [];
+      for (let i = 0; i <= 48; i++) {
+        const t = i / 48;
+        const y = 0.62 + t * 1.98;
+        const r = (1 - t * 0.80) * 1.07;
+        const angle = t * Math.PI * 6.0;
+        garlandPts.push(new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r));
+      }
+      const treeGarland = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(garlandPts), 64, 0.022, 5, false),
+        new THREE.MeshStandardMaterial({ color: 0xe8bc69, roughness: 0.35, metalness: 0.65 })
+      );
+      treeGroup.add(treeGarland);
+
+      // Twinkling warm fairy lights along tree spiral
+      for (let i = 2; i < garlandPts.length - 1; i += 2) {
+        const p = garlandPts[i].clone().multiplyScalar(1.03);
+        const col = i % 4 === 0 ? 0xfff0c2 : 0xffcb70;
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.032, 6, 6),
+          new THREE.MeshBasicMaterial({ color: col })
+        );
+        bulb.position.copy(p);
+        treeGroup.add(bulb);
+        const halo = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: glowTexWarm, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        halo.position.copy(p);
+        halo.scale.set(0.24, 0.24, 1);
+        treeGroup.add(halo);
+        twinkleBulbs.push({ bulb, halo, baseOp: 0.62, phase: Math.random() * Math.PI * 2, speed: 1.4 + Math.random() * 2.2 });
+      }
+
+      // Glossy low-poly ornaments
+      const ornamentColors = [0xd44b5a, 0xf2c26b, 0xf6ead5, 0xc73e4c, 0x7fb0a2, 0xe89b5a];
+      for (let i = 0; i < 24; i++) {
+        const tierT = i / 23;
+        const y = 0.68 + tierT * 2.02;
+        const r = (1 - tierT * 0.78) * 1.06;
+        const angle = i * 2.399 + 0.3;
+        const col = ornamentColors[i % ornamentColors.length];
+        const orn = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.068 + (i % 3) * 0.01, 1),
+          new THREE.MeshStandardMaterial({ color: col, roughness: 0.25, metalness: 0.55 })
+        );
+        orn.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+        treeGroup.add(orn);
+      }
+
+      // Make the tree body gently shimmer when tapped (kept safely clear of gifts & star)
+      const treeBodyHitbox = new THREE.Mesh(
+        new THREE.ConeGeometry(1.12, 1.9, 8),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      treeBodyHitbox.position.y = 1.52;
+      treeGroup.add(treeBodyHitbox);
+      registerHitbox(treeBodyHitbox, "tree", "tree", "Christmas Tree");
+
+      // Glowing Star Topper (EASTER EGG 1: Live Relationship Clock)
+      const starGroup = new THREE.Group();
+      starGroup.position.set(0, 3.12, 0);
+      treeGroup.add(starGroup);
+
+      const starShape = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const rad = i % 2 === 0 ? 0.23 : 0.095;
+        const x = Math.cos(a) * rad;
+        const y = -Math.sin(a) * rad;
+        if (i === 0) starShape.moveTo(x, y);
+        else starShape.lineTo(x, y);
+      }
+      starShape.closePath();
+
+      const starGeo = new THREE.ExtrudeGeometry(starShape, {
+        depth: 0.06,
+        bevelEnabled: true,
+        bevelThickness: 0.02,
+        bevelSize: 0.015,
+        bevelSegments: 2
+      });
+      starGeo.center();
+      const starMesh = new THREE.Mesh(
+        starGeo,
+        new THREE.MeshBasicMaterial({ color: 0xffe8a3 })
+      );
+      starGroup.add(starMesh);
+
+      const starHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: glowTexWarm, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      starHalo.scale.set(1.15, 1.15, 1);
+      starGroup.add(starHalo);
+
+      const starHitbox = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 8, 8),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      starGroup.add(starHitbox);
+      registerHitbox(starHitbox, "star", "star", "Glowing Star");
+
+      // ----- 4 CLICKABLE PRESENT BOXES UNDER THE TREE -----
+      const giftPlacements = [
+        { x: -0.92, z: 0.36, w: 0.50, h: 0.36, d: 0.48, rotY: 0.28 },
+        { x: -0.28, z: 0.78, w: 0.38, h: 0.30, d: 0.38, rotY: -0.22 },
+        { x: 0.46, z: 0.68, w: 0.46, h: 0.40, d: 0.44, rotY: 0.18 },
+        { x: 0.98, z: 0.18, w: 0.48, h: 0.33, d: 0.46, rotY: -0.4 }
+      ];
+
+      const giftObjects = [];
+      GIFT_CONFIG.presents.forEach((giftData, idx) => {
+        const p = giftPlacements[idx];
+        const grp = new THREE.Group();
+        grp.position.set(p.x, 0.025, p.z);
+        grp.rotation.y = p.rotY;
+        scene.add(grp);
+        addSoftShadow(p.x, p.z, p.w * 1.9, p.d * 1.9, 0.55);
+
+        const boxMat = new THREE.MeshStandardMaterial({ color: giftData.boxColor, roughness: 0.55, metalness: 0.06 });
+        const ribMat = new THREE.MeshStandardMaterial({ color: giftData.ribbonColor, roughness: 0.32, metalness: 0.52 });
+
+        // Base box
+        const base = new THREE.Mesh(new THREE.BoxGeometry(p.w, p.h, p.d), boxMat);
+        base.position.y = p.h / 2;
+        base.castShadow = true;
+        base.receiveShadow = true;
+        grp.add(base);
+
+        // Ribbons on base
+        const rib1 = new THREE.Mesh(new THREE.BoxGeometry(p.w + 0.018, p.h + 0.01, p.d * 0.18), ribMat);
+        rib1.position.y = p.h / 2;
+        grp.add(rib1);
+        const rib2 = new THREE.Mesh(new THREE.BoxGeometry(p.w * 0.18, p.h + 0.01, p.d + 0.018), ribMat);
+        rib2.position.y = p.h / 2;
+        grp.add(rib2);
+
+        // Inner warm glow when opened
+        const innerGlow = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: glowTexWarm, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        innerGlow.position.y = p.h + 0.12;
+        innerGlow.scale.set(0.68, 0.68, 1);
+        grp.add(innerGlow);
+
+        // Lid group (animates up & tilted when opened)
+        const lidGroup = new THREE.Group();
+        lidGroup.position.set(0, p.h + 0.03, 0);
+        grp.add(lidGroup);
+
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(p.w + 0.055, 0.09, p.d + 0.055), boxMat);
+        lid.castShadow = true;
+        lidGroup.add(lid);
+
+        const lRib1 = new THREE.Mesh(new THREE.BoxGeometry(p.w + 0.072, 0.098, p.d * 0.18), ribMat);
+        lidGroup.add(lRib1);
+        const lRib2 = new THREE.Mesh(new THREE.BoxGeometry(p.w * 0.18, 0.098, p.d + 0.072), ribMat);
+        lidGroup.add(lRib2);
+
+        // Bow loops nestled cleanly onto the lid with a center knot
+        [-0.072, 0.072].forEach((bx) => {
+          const loop = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.021, 6, 12), ribMat);
+          loop.position.set(bx, 0.066, 0);
+          loop.rotation.y = bx > 0 ? 0.42 : -0.42;
+          loop.rotation.x = 0.34;
+          lidGroup.add(loop);
+        });
+        const knot = new THREE.Mesh(new THREE.SphereGeometry(0.029, 8, 8), ribMat);
+        knot.position.set(0, 0.062, 0);
+        lidGroup.add(knot);
+
+        // Subtle golden checkmark floating above opened gifts
+        const checkSprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: checkTex, transparent: true, opacity: 0, depthWrite: false })
+        );
+        checkSprite.position.set(0, p.h + 0.36, 0);
+        checkSprite.scale.set(0.26, 0.26, 1);
+        grp.add(checkSprite);
+
+        // Generous mobile hitbox
+        const hitbox = new THREE.Mesh(
+          new THREE.BoxGeometry(p.w + 0.22, p.h + 0.34, p.d + 0.22),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitbox.position.y = (p.h + 0.2) / 2;
+        grp.add(hitbox);
+        registerHitbox(hitbox, "gift", idx, giftData.title);
+
+        const alreadyOpen = appState.openedGifts.includes(giftData.id);
+        giftObjects.push({
+          grp,
+          lidGroup,
+          baseLidY: p.h + 0.03,
+          innerGlow,
+          checkSprite,
+          opened: alreadyOpen,
+          openProgress: alreadyOpen ? 1 : 0,
+          bounceT: 0
+        });
+      });
+
+      // ----- SIDE TABLE + GLOWING "REASONS I LIKE YOU" GLASS JAR -----
+      const tableGroup = new THREE.Group();
+      tableGroup.position.set(-1.54, 0, 0.62);
+      scene.add(tableGroup);
+      addSoftShadow(-1.54, 0.62, 1.35, 1.35, 0.6);
+
+      const tblMat = new THREE.MeshStandardMaterial({ color: 0x5c3a27, roughness: 0.68, flatShading: true });
+      const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.43, 0.07, 16), tblMat);
+      tableTop.position.y = 0.72;
+      tableTop.castShadow = true;
+      tableTop.receiveShadow = true;
+      tableGroup.add(tableTop);
+
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 + 0.3;
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.028, 0.72, 7), tblMat);
+        leg.position.set(Math.cos(a) * 0.27, 0.35, Math.sin(a) * 0.27);
+        leg.rotation.z = Math.cos(a) * 0.1;
+        leg.rotation.x = -Math.sin(a) * 0.1;
+        leg.castShadow = true;
+        tableGroup.add(leg);
+      }
+
+      // Glowing Jar
+      const jarGroup = new THREE.Group();
+      jarGroup.position.set(-0.08, 0.755, -0.02);
+      tableGroup.add(jarGroup);
+
+      const jarGlass = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.175, 0.42, 16),
+        new THREE.MeshStandardMaterial({
+          color: 0xfff0d4,
+          transparent: true,
+          opacity: 0.42,
+          roughness: 0.15,
+          metalness: 0.1
+        })
+      );
+      jarGlass.position.y = 0.21;
+      jarGroup.add(jarGlass);
+
+      const jarRim = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.125, 0.135, 0.07, 14),
+        new THREE.MeshStandardMaterial({ color: 0xf6ebd8, transparent: true, opacity: 0.58, roughness: 0.2 })
+      );
+      jarRim.position.y = 0.44;
+      jarGroup.add(jarRim);
+
+      const cork = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.108, 0.095, 0.11, 12),
+        new THREE.MeshStandardMaterial({ color: 0xa47144, roughness: 0.92 })
+      );
+      cork.position.y = 0.5;
+      jarGroup.add(cork);
+
+      // Tiny twine ribbon around jar neck
+      const jarRibbon = new THREE.Mesh(
+        new THREE.TorusGeometry(0.128, 0.016, 6, 16),
+        new THREE.MeshStandardMaterial({ color: 0xc24352, roughness: 0.7 })
+      );
+      jarRibbon.rotation.x = Math.PI / 2;
+      jarRibbon.position.y = 0.415;
+      jarGroup.add(jarRibbon);
+
+      // Pastel folded paper slips inside the jar
+      const slipColors = [0xf7e3c1, 0xf1ccc6, 0xfae1b0, 0xf5ecd6, 0xd8dfd0];
+      for (let i = 0; i < 8; i++) {
+        const s = new THREE.Mesh(
+          new THREE.BoxGeometry(0.11, 0.032, 0.075),
+          new THREE.MeshStandardMaterial({ color: slipColors[i % slipColors.length], roughness: 0.8 })
+        );
+        const ang = i * 1.15;
+        s.position.set(Math.cos(ang) * 0.055, 0.08 + i * 0.032, Math.sin(ang) * 0.055);
+        s.rotation.set(0.3 * Math.sin(i), ang, 0.35 * Math.cos(i));
+        jarGroup.add(s);
+      }
+
+      // Warm golden jar halo
+      const jarGlow = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: glowTexWarm, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      jarGlow.position.y = 0.24;
+      jarGlow.scale.set(0.95, 0.95, 1);
+      jarGroup.add(jarGlow);
+
+      const jarLight = new THREE.PointLight(0xffcf7a, 0.65, 2.6, 1.8);
+      jarLight.position.set(0, 0.28, 0.15);
+      jarGroup.add(jarLight);
+
+      const jarHitbox = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.32, 0.72, 10),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      jarHitbox.position.y = 0.34;
+      jarGroup.add(jarHitbox);
+      registerHitbox(jarHitbox, "jar", "jar", "Reasons I Like You Jar");
+
+      // Tiny cozy mug of hot cocoa beside the jar
+      const mug = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.072, 0.15, 12),
+        new THREE.MeshStandardMaterial({ color: 0xb73e4c, roughness: 0.45 })
+      );
+      mug.position.set(0.24, 0.83, 0.12);
+      tableGroup.add(mug);
+      const cocoaTop = new THREE.Mesh(
+        new THREE.CircleGeometry(0.07, 12),
+        new THREE.MeshStandardMaterial({ color: 0x3b2012, roughness: 0.3 })
+      );
+      cocoaTop.rotation.x = -Math.PI / 2;
+      cocoaTop.position.set(0.24, 0.902, 0.12);
+      tableGroup.add(cocoaTop);
+
+      // ----- STACK OF "OPEN WHEN..." ENVELOPES ON COZY CUSHION -----
+      const lettersSpot = new THREE.Group();
+      lettersSpot.position.set(1.36, 0.02, 0.88);
+      scene.add(lettersSpot);
+      addSoftShadow(1.36, 0.88, 1.35, 1.15, 0.55);
+
+      // Plush low-poly floor tray/cushion
+      const cushion = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.54, 0.58, 0.14, 16),
+        new THREE.MeshStandardMaterial({ color: 0x762b36, roughness: 0.92, flatShading: true })
+      );
+      cushion.position.y = 0.07;
+      cushion.receiveShadow = true;
+      cushion.castShadow = true;
+      lettersSpot.add(cushion);
+
+      // Fanned stack of 5 sealed envelopes
+      const envPaperMat = new THREE.MeshStandardMaterial({ color: 0xf7ecd6, roughness: 0.78 });
+      const waxMat = new THREE.MeshStandardMaterial({ color: 0xc23848, roughness: 0.42 });
+      for (let i = 0; i < 5; i++) {
+        const eg = new THREE.Group();
+        eg.position.set((i - 2) * 0.025, 0.155 + i * 0.026, (i % 2) * 0.015);
+        eg.rotation.y = (i - 2) * 0.16 - 0.18;
+        const env = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.018, 0.31), envPaperMat);
+        env.castShadow = true;
+        eg.add(env);
+        if (i === 4) {
+          const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.016, 12), waxMat);
+          seal.position.set(0, 0.014, 0);
+          eg.add(seal);
+        }
+        lettersSpot.add(eg);
+      }
+
+      const envGlow = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: glowTexWarm, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      envGlow.position.y = 0.3;
+      envGlow.scale.set(0.85, 0.85, 1);
+      lettersSpot.add(envGlow);
+
+      const lettersHitbox = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.62, 0.62, 0.56, 10),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      lettersHitbox.position.y = 0.25;
+      lettersSpot.add(lettersHitbox);
+      registerHitbox(lettersHitbox, "letters", "letters", "Open When... Letters");
+
+      // ----- Soft Floating Dust Motes / Golden Bokeh -----
+      const moteCount = 46;
+      const motePos = new Float32Array(moteCount * 3);
+      const moteMeta = [];
+      for (let i = 0; i < moteCount; i++) {
+        motePos[i * 3] = (Math.random() - 0.5) * 6.4;
+        motePos[i * 3 + 1] = 0.4 + Math.random() * 3.4;
+        motePos[i * 3 + 2] = -2.4 + Math.random() * 4.4;
+        moteMeta.push({ phase: Math.random() * Math.PI * 2, speed: 0.3 + Math.random() * 0.45 });
+      }
+      const moteGeo = new THREE.BufferGeometry();
+      moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+      const motes = new THREE.Points(
+        moteGeo,
+        new THREE.PointsMaterial({
+          map: glowTexWarm,
+          size: 0.14,
+          transparent: true,
+          opacity: 0.42,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      scene.add(motes);
+
+      // ----- Custom Mobile-First Clamped Orbit Controls -----
+      const lookTarget = new THREE.Vector3(0.0, 1.32, -0.55);
+
+      function getDefaultSpherical() {
+        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        if (aspect < 0.7) {
+          camera.fov = 58;
+          return { theta: 0.0, phi: 1.24, radius: 8.65, minR: 4.8, maxR: 9.6 };
+        }
+        if (aspect < 1.15) {
+          camera.fov = 52;
+          return { theta: 0.0, phi: 1.24, radius: 7.45, minR: 4.4, maxR: 8.6 };
+        }
+        camera.fov = 46;
+        return { theta: 0.0, phi: 1.26, radius: 5.95, minR: 3.8, maxR: 7.4 };
+      }
+
+      let defaults = getDefaultSpherical();
+      camera.updateProjectionMatrix();
+
+      const orbit = {
+        theta: defaults.theta,
+        phi: defaults.phi,
+        radius: defaults.radius + 0.9, // gentle pull-in when welcome curtain lifts
+        targetTheta: defaults.theta,
+        targetPhi: defaults.phi,
+        targetRadius: defaults.radius,
+        minTheta: -0.66,
+        maxTheta: 0.66,
+        minPhi: 1.04,
+        maxPhi: 1.46,
+        minR: defaults.minR,
+        maxR: defaults.maxR,
+        userMoved: false
+      };
+
+      function resetView() {
+        defaults = getDefaultSpherical();
+        camera.updateProjectionMatrix();
+        orbit.minR = defaults.minR;
+        orbit.maxR = defaults.maxR;
+        orbit.targetTheta = defaults.theta;
+        orbit.targetPhi = defaults.phi;
+        orbit.targetRadius = defaults.radius;
+      }
+
+      document.getElementById("reset-view-btn").addEventListener("click", () => {
+        resetView();
+      });
+
+      window.addEventListener("resize", () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        defaults = getDefaultSpherical();
+        orbit.minR = defaults.minR;
+        orbit.maxR = defaults.maxR;
+        orbit.targetRadius = Math.max(orbit.minR, Math.min(orbit.maxR, orbit.targetRadius));
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      // ----- Pointer Orbit + Pinch Zoom + Tap Raycasting -----
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      const hoverLabel = document.getElementById("hover-label");
+      const activePointers = new Map();
+      let pointerDownInfo = null;
+      let prevPinchDist = null;
+      let lastInteractionTime = performance.now();
+      let hasDismissedCurtain = false;
+      let hasFadedTip = false;
+
+      function fadeAmbientTip() {
+        if (!hasFadedTip) {
+          hasFadedTip = true;
+          document.getElementById("ambient-tip").classList.add("faded");
+        }
+      }
+
+      function hitTest(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(interactables, false);
+        if (hits.length === 0) return null;
+        // Prioritize specific interactive targets (star, gifts, ember, jar, letters, window) over tree shimmer
+        const priorityHit = hits.find((h) => h.object.userData.interactiveType !== "tree");
+        return priorityHit || hits[0];
+      }
+
+      function triggerObjectAction(obj, clientX, clientY) {
+        fadeAmbientTip();
+        const type = obj.userData.interactiveType;
+        const id = obj.userData.interactiveId;
+        const nx = clientX / Math.max(1, window.innerWidth);
+        const ny = clientY / Math.max(1, window.innerHeight);
+
+        if (type === "gift") {
+          const gObj = giftObjects[id];
+          const gCfg = GIFT_CONFIG.presents[id];
+          if (gObj && gCfg) {
+            gObj.opened = true;
+            gObj.bounceT = 1.0;
+            if (!appState.openedGifts.includes(gCfg.id)) {
+              appState.openedGifts.push(gCfg.id);
+              saveState();
+            }
+            SoundFX.play("gift");
+            FX.spawnConfettiBurst(nx, ny, 62);
+            window.setTimeout(() => openGiftModal(id), 220);
+          }
+        } else if (type === "jar") {
+          SoundFX.play("jar");
+          openModal("jar-modal");
+        } else if (type === "letters") {
+          SoundFX.play("envelope");
+          openLettersOverlay();
+        } else if (type === "star") {
+          markEggFound("star");
+          SoundFX.play("star");
+          FX.spawnConfettiBurst(nx, ny, 56, ["#ffe7a3", "#f4be6a", "#fff8eb", "#ffd180"]);
+          openModal("star-modal");
+        } else if (type === "ember") {
+          markEggFound("ember");
+          SoundFX.play("ember");
+          FX.spawnConfettiBurst(nx, ny, 40, ["#ffb36c", "#ffe0b2", "#ff7f4d", "#f4be6a"]);
+          openModal("ember-modal");
+        } else if (type === "tree") {
+          SoundFX.play("snow");
+          treeShimmerBoost = 1.0;
+          FX.spawnConfettiBurst(nx, ny, 22, ["#ffe7a3", "#f4be6a", "#fff7ea"]);
+        } else if (type === "window") {
+          extraSnowActive = !extraSnowActive;
+          markEggFound("window");
+          SoundFX.play("snow");
+          if (extraSnowActive) {
+            FX.spawnSoftSnowShower(56);
+            showToast(`<strong>Extra Snowfall!</strong> ${GIFT_CONFIG.easterEggs.window.messageOn}`, 4200);
+          } else {
+            showToast(GIFT_CONFIG.easterEggs.window.messageOff, 2800);
+          }
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!hasDismissedCurtain) return;
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        lastInteractionTime = performance.now();
+        if (activePointers.size === 1) {
+          pointerDownInfo = { x: e.clientX, y: e.clientY, time: performance.now(), moved: false };
+          prevPinchDist = null;
+        } else if (activePointers.size === 2) {
+          pointerDownInfo = null;
+          const pts = Array.from(activePointers.values());
+          prevPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!hasDismissedCurtain) return;
+
+        // Desktop hover cue
+        if (e.pointerType === "mouse" && activePointers.size === 0) {
+          const hit = hitTest(e.clientX, e.clientY);
+          if (hit) {
+            canvas.style.cursor = "pointer";
+            hoverLabel.textContent = hit.object.userData.label;
+            hoverLabel.style.left = `${e.clientX}px`;
+            hoverLabel.style.top = `${e.clientY}px`;
+            hoverLabel.classList.add("visible");
+          } else {
+            canvas.style.cursor = "grab";
+            hoverLabel.classList.remove("visible");
+          }
+        }
+
+        if (!activePointers.has(e.pointerId)) return;
+        const prev = activePointers.get(e.pointerId);
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        lastInteractionTime = performance.now();
+
+        if (activePointers.size === 1) {
+          if (pointerDownInfo) {
+            const dist = Math.hypot(e.clientX - pointerDownInfo.x, e.clientY - pointerDownInfo.y);
+            if (dist > 10) {
+              pointerDownInfo.moved = true;
+              fadeAmbientTip();
+            }
+          }
+          const sensitivity = 0.0052;
+          orbit.targetTheta = Math.max(orbit.minTheta, Math.min(orbit.maxTheta, orbit.targetTheta - dx * sensitivity));
+          orbit.targetPhi = Math.max(orbit.minPhi, Math.min(orbit.maxPhi, orbit.targetPhi - dy * sensitivity));
+          orbit.userMoved = true;
+          hoverLabel.classList.remove("visible");
+        } else if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (prevPinchDist !== null) {
+            const delta = prevPinchDist - dist;
+            orbit.targetRadius = Math.max(orbit.minR, Math.min(orbit.maxR, orbit.targetRadius + delta * 0.012));
+          }
+          prevPinchDist = dist;
+          orbit.userMoved = true;
+        }
+      });
+
+      function onPointerEnd(e) {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.delete(e.pointerId);
+        }
+        if (activePointers.size < 2) prevPinchDist = null;
+        if (pointerDownInfo && !pointerDownInfo.moved && performance.now() - pointerDownInfo.time < 460) {
+          const hit = hitTest(e.clientX, e.clientY);
+          if (hit) {
+            triggerObjectAction(hit.object, e.clientX, e.clientY);
+          }
+        }
+        pointerDownInfo = null;
+      }
+
+      canvas.addEventListener("pointerup", onPointerEnd);
+      canvas.addEventListener("pointercancel", onPointerEnd);
+
+      canvas.addEventListener("wheel", (e) => {
+        if (!hasDismissedCurtain) return;
+        e.preventDefault();
+        orbit.targetRadius = Math.max(orbit.minR, Math.min(orbit.maxR, orbit.targetRadius + e.deltaY * 0.0032));
+        orbit.userMoved = true;
+        lastInteractionTime = performance.now();
+      }, { passive: false });
+
+      // ----- Welcome Curtain Timing (~2s gentle reveal, tap anytime to enter) -----
+      const curtain = document.getElementById("welcome-curtain");
+      const progressBar = document.getElementById("curtain-progress-bar");
+      const enterBtn = document.getElementById("enter-btn");
+
+      requestAnimationFrame(() => {
+        progressBar.style.width = "100%";
+      });
+
+      window.setTimeout(() => {
+        document.getElementById("curtain-progress-wrap").style.opacity = "0";
+      }, 1950);
+
+      function enterRoom() {
+        if (hasDismissedCurtain) return;
+        hasDismissedCurtain = true;
+        curtain.classList.add("hidden");
+        orbit.targetRadius = defaults.radius;
+        lastInteractionTime = performance.now();
+        window.setTimeout(fadeAmbientTip, 8200);
+      }
+
+      enterBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        enterRoom();
+      });
+      curtain.addEventListener("click", enterRoom);
+
+      // ----- Animation Loop -----
+      let treeShimmerBoost = 0;
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+
+        // Subtle idle breath sway when untouched
+        const idleSec = (performance.now() - lastInteractionTime) / 1000;
+        let swayTheta = 0;
+        if (hasDismissedCurtain && idleSec > 3.5 && activePointers.size === 0) {
+          swayTheta = Math.sin(t * 0.24) * 0.045;
+        }
+
+        // Smoothly damp spherical orbit
+        const damp = 1 - Math.exp(-dt * 6.5);
+        orbit.theta += (orbit.targetTheta + swayTheta - orbit.theta) * damp;
+        orbit.phi += (orbit.targetPhi - orbit.phi) * damp;
+        orbit.radius += (orbit.targetRadius - orbit.radius) * damp;
+
+        const sinPhi = Math.sin(orbit.phi);
+        camera.position.set(
+          lookTarget.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
+          lookTarget.y + orbit.radius * Math.cos(orbit.phi),
+          lookTarget.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+        );
+        camera.lookAt(lookTarget);
+
+        // Star topper gentle float & warm pulse
+        starGroup.rotation.y = Math.sin(t * 0.6) * 0.35;
+        starGroup.position.y = 3.12 + Math.sin(t * 1.6) * 0.035;
+        const sScale = 1.08 + Math.sin(t * 2.4) * 0.14;
+        starHalo.scale.set(sScale, sScale, 1);
+
+        // Fireplace flames & warm flickering light
+        flames.forEach((f) => {
+          const wob = 0.88 + Math.sin(t * 9.5 + f.userData.phase) * 0.14 + Math.cos(t * 14.3 + f.userData.phase) * 0.06;
+          f.scale.set(0.95 + Math.sin(t * 7 + f.userData.phase) * 0.07, wob, 1);
+        });
+        fireLight.intensity = 2.15 + Math.sin(t * 6.8) * 0.26 + Math.cos(t * 11.2) * 0.12;
+        fireGlowSprite.scale.set(1.8 + Math.sin(t * 5.2) * 0.15, 1.48 + Math.cos(t * 4.5) * 0.1, 1);
+
+        // Secret ember gentle heartbeat pulse
+        const emberPulse = 0.42 + Math.sin(t * 3.1) * 0.14;
+        emberHalo.scale.set(emberPulse, emberPulse, 1);
+        emberMesh.rotation.y = t * 0.8;
+
+        // Rising hearth embers
+        const eArr = emberGeo.attributes.position.array;
+        for (let i = 0; i < emberCount; i++) {
+          const m = emberMeta[i];
+          eArr[i * 3 + 1] += m.speed * dt;
+          eArr[i * 3] += Math.sin(t * 2 + m.phase) * 0.06 * dt;
+          if (eArr[i * 3 + 1] > 1.38) {
+            eArr[i * 3] = -1.38 + (Math.random() - 0.5) * 0.6;
+            eArr[i * 3 + 1] = 0.34;
+            eArr[i * 3 + 2] = -2.65 + (Math.random() - 0.5) * 0.22;
+          }
+        }
+        emberGeo.attributes.position.needsUpdate = true;
+
+        // Fairy lights soft twinkle (plus joyful pulse when tree is tapped)
+        if (treeShimmerBoost > 0) {
+          treeShimmerBoost = Math.max(0, treeShimmerBoost - dt * 1.4);
+        }
+        twinkleBulbs.forEach((b) => {
+          const tw = 0.55 + Math.sin(t * b.speed + b.phase) * 0.45;
+          b.halo.material.opacity = Math.min(1, b.baseOp * tw + treeShimmerBoost * 0.45);
+        });
+        treeLight.intensity = 1.05 + treeShimmerBoost * 0.9;
+
+        // Jar warm breathing halo
+        const jScale = 0.92 + Math.sin(t * 1.9) * 0.08;
+        jarGlow.scale.set(jScale, jScale, 1);
+
+        // Envelope stack subtle shimmer
+        envGlow.material.opacity = 0.28 + Math.sin(t * 1.7 + 0.6) * 0.1;
+
+        // Present box lid-pop / bounce animation & checkmark reveal
+        giftObjects.forEach((g) => {
+          const targetOpen = g.opened ? 1 : 0;
+          g.openProgress += (targetOpen - g.openProgress) * Math.min(1, dt * 6.0);
+          if (g.bounceT > 0) {
+            g.bounceT = Math.max(0, g.bounceT - dt * 2.4);
+          }
+          const bounce = Math.sin(g.bounceT * Math.PI) * 0.14;
+          g.lidGroup.position.y = g.baseLidY + g.openProgress * 0.16 + bounce;
+          g.lidGroup.position.x = -g.openProgress * 0.09;
+          g.lidGroup.rotation.z = g.openProgress * 0.48;
+          g.innerGlow.material.opacity = g.openProgress * (0.45 + Math.sin(t * 2.5) * 0.1);
+          g.checkSprite.material.opacity = Math.max(0, (g.openProgress - 0.35) / 0.65);
+          g.checkSprite.position.y = g.baseLidY + 0.36 + Math.sin(t * 2.0 + g.grp.position.x) * 0.025;
+        });
+
+        // Window snowfall (speeds up smoothly when extra snowfall mode is on!)
+        const snowMult = extraSnowActive ? 2.55 : 1.0;
+        winSnowMat.size = extraSnowActive ? 0.068 : 0.048;
+        const wArr = winSnowGeo.attributes.position.array;
+        for (let i = 0; i < winSnowCount; i++) {
+          const meta = winSnowVel[i];
+          wArr[i * 3 + 1] -= meta.vy * snowMult * dt;
+          wArr[i * 3] += Math.sin(t * 1.4 + meta.wobble) * 0.09 * snowMult * dt;
+          if (wArr[i * 3 + 1] < -0.92) {
+            wArr[i * 3 + 1] = 0.92;
+            wArr[i * 3] = (Math.random() - 0.5) * 1.68;
+          }
+        }
+        winSnowGeo.attributes.position.needsUpdate = true;
+
+        // Indoor extra snowfall magic fade
+        const targetRoomSnowOp = extraSnowActive ? 0.72 : 0;
+        roomSnowMat.opacity += (targetRoomSnowOp - roomSnowMat.opacity) * Math.min(1, dt * 3.0);
+        if (roomSnowMat.opacity > 0.01) {
+          const rArr = roomSnowGeo.attributes.position.array;
+          for (let i = 0; i < roomSnowCount; i++) {
+            const m = roomSnowMeta[i];
+            rArr[i * 3 + 1] -= m.vy * dt;
+            rArr[i * 3] += Math.sin(t * 1.1 + m.phase) * 0.14 * dt;
+            if (rArr[i * 3 + 1] < 0.05) {
+              rArr[i * 3 + 1] = 4.35;
+              rArr[i * 3] = (Math.random() - 0.5) * 6.8;
+            }
+          }
+          roomSnowGeo.attributes.position.needsUpdate = true;
+        }
+
+        // Gentle floating dust motes
+        const mArr = moteGeo.attributes.position.array;
+        for (let i = 0; i < moteCount; i++) {
+          const m = moteMeta[i];
+          mArr[i * 3 + 1] += Math.sin(t * m.speed + m.phase) * 0.03 * dt;
+          mArr[i * 3] += Math.cos(t * m.speed * 0.7 + m.phase) * 0.025 * dt;
+        }
+        moteGeo.attributes.position.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    }
+
+    init3DRoom();
+  </script>
+</body>
+</html>
